@@ -1,5 +1,8 @@
 # Changelog
 
+## 0.1.3 (2026-12-14)
+- Pro is now a subscription: ¥3.9 / month (mainland China, WeChat Pay) or $19.9 / year (card), with a 7-day free trial for new subscribers after signing in. The 7-day trial without an account and the one-time purchase are gone; earlier one-time purchases remain valid forever.
+
 ## 0.1.2 (2026-12-12)
 
 - The first paid command says the trial has started. Healing selectors and visual compare still run when the home directory cannot be written.

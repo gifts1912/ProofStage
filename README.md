@@ -1,5 +1,7 @@
 # Visual Regression & E2E Testing · ProofStage
 
+[![zhiyuanvision-lang/ProofStage MCP server](https://glama.ai/mcp/servers/zhiyuanvision-lang/ProofStage/badges/score.svg)](https://glama.ai/mcp/servers/zhiyuanvision-lang/ProofStage)
+
 > **Local visual regression diffing (pure-TS PNG perceptual YIQ + bounding boxes), Playwright user-journey compilation, DOM selector healing, and failure trace root-cause PR proofs — 100% locally.**
 
 ![ProofStage Demo](assets/demo-proofstage-en.gif)
@@ -82,8 +84,9 @@ Optional environment variables:
 ## Pricing & Privacy
 
 - **100% Local**: Zero screenshot uploads, zero cloud telemetry on test artifacts, zero native C++ addons.
-- **7-Day Free Trial**: Full functionality for 7 days, then one-time Pro purchase (no subscription). The 7 days start the first time a ProofStage feature runs on this computer (`compare`, `compile`, `heal`, `proof`, or the same tools through MCP, the Studio or an editor); `version`, `--help` and `install` do not start it. The start time is kept in `trial-start` under `~/.proofstage` (or `PROOFSTAGE_HOME`).
-- **Price by edition**: ¥59.9 in the Chinese edition (WeChat Pay), $29.9 in the international edition (card). The edition, and so the language and the one price the Studio shows, follows the computer's time zone and system language; set `PROOFSTAGE_LOCALE=zh` or `en` to choose.
+- **Try before you subscribe**: the built-in example in the Studio runs without Pro and without signing in, so you see the full visual diff, compiled Playwright spec, healed selectors and proof report first. Running it on your own screenshots, journeys and pages, and downloading, copying or saving results, need Pro.
+- **Pro subscription with a 7-day free trial**: `compare`, `compile`, `heal` and `proof` (and the same tools through MCP, the Studio or an editor) need Pro. A first-time subscriber signs in, signs the WeChat Pay auto-renewal contract (or enters a card), and is not charged until the 7-day free trial ends; cancelling during the trial costs nothing. Cancel any time; access lasts to the end of the paid period. There is no trial without an account and no one-time purchase; earlier one-time purchases remain valid forever.
+- **Price by edition**: ¥3.9 / month in the Chinese edition (WeChat Pay, renews monthly), $19.9 / year in the international edition (card, renews yearly). The edition, and so the language and the one price the Studio shows, follows the computer's time zone and system language; set `PROOFSTAGE_LOCALE=zh` or `en` to choose.
 
 ## Links
 

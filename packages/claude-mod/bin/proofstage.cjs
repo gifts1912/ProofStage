@@ -9127,6 +9127,14 @@ function releaseEntitlement(origin, token) {
     signal: AbortSignal.timeout(5e3)
   });
 }
+function cancelSubscriptionRequest(origin, token) {
+  return fetch(origin + api("/billing/v1/subscription/cancel"), {
+    method: "POST",
+    headers: { authorization: "Bearer " + token },
+    redirect: "error",
+    signal: AbortSignal.timeout(15e3)
+  });
+}
 function telemetryRequest(origin, payload) {
   return fetch(origin + api("/billing/v1/telemetry"), {
     method: "POST",
@@ -9181,12 +9189,18 @@ function applyEntitlement(ctx, state) {
   const account = typeof state.account === "string" ? state.account.trim().slice(0, 64) : "";
   if (!connected && state.pending === true && ctx.current.connected)
     return;
+  const expiresAt = typeof state.expiresAt === "string" ? Date.parse(state.expiresAt) : NaN;
+  if (active && Number.isFinite(expiresAt))
+    ctx.subscription = { expiresAt, renews: state.renews === true, ...state.trial === true && { trial: true } };
+  else
+    delete ctx.subscription;
   update(ctx, active, connected, account);
 }
 function update(ctx, pro, connected = false, account, signInAgain = false) {
   const effectivePro = pro || Boolean(ctx.appleTx?.transactionId);
   const cleanAccount = (connected || signInAgain) && account ? account : void 0;
-  if (ctx.current.pro === effectivePro && Boolean(ctx.current.connected) === connected && ctx.current.account === cleanAccount && Boolean(ctx.current.signInAgain) === signInAgain)
+  const subscription = pro ? ctx.subscription : void 0;
+  if (ctx.current.pro === effectivePro && Boolean(ctx.current.connected) === connected && ctx.current.account === cleanAccount && Boolean(ctx.current.signInAgain) === signInAgain && ctx.current.expiresAt === subscription?.expiresAt && ctx.current.renews === subscription?.renews && Boolean(ctx.current.trial) === Boolean(subscription?.trial))
     return;
   ctx.current = {
     pro: effectivePro,
@@ -9194,6 +9208,7 @@ function update(ctx, pro, connected = false, account, signInAgain = false) {
     ...connected && { connected: true },
     ...cleanAccount && { account: cleanAccount },
     ...signInAgain && { signInAgain: true },
+    ...subscription && { expiresAt: subscription.expiresAt, renews: subscription.renews, ...subscription.trial && { trial: true } },
     ...ctx.lastSignIn && { lastSignIn: ctx.lastSignIn }
   };
   notify(ctx);
@@ -9715,7 +9730,7 @@ async function startTrial(ctx) {
     return;
   const trialUntil = trial.deadline;
   ctx.current = { ...ctx.current, trialUntil };
-  if (trial.startedNow)
+  if (trial.startedNow && trialUntil > Date.now())
     ctx.trialStartedNow = true;
   scheduleTrialExpiry(ctx, trialUntil);
 }
@@ -10016,6 +10031,35 @@ async function revokeApplePurchase(ctx, tx) {
   }
   update(ctx, false, Boolean(ctx.current.connected), ctx.current.account);
   return ctx.current;
+}
+async function cancelSubscription(ctx) {
+  await hydrateSession(ctx);
+  let origin;
+  let token;
+  try {
+    ({ origin, token } = JSON.parse(await ctx.storage.read() ?? "{}"));
+  } catch {
+  }
+  if (typeof token !== "string" || origin !== billingOrigin(ctx.kit, ctx.getOrigin()))
+    return { ok: false, reason: "signedOut" };
+  try {
+    const res = await cancelSubscriptionRequest(origin, token);
+    if (res.status === 401)
+      return { ok: false, reason: "signedOut" };
+    if (res.status === 404)
+      return { ok: false, reason: "none" };
+    if (!res.ok)
+      return { ok: false, reason: "unavailable" };
+    const answer = await res.json().catch(() => null);
+    const expiresAt = typeof answer?.expiresAt === "string" ? Date.parse(answer.expiresAt) : NaN;
+    if (!Number.isFinite(expiresAt))
+      return { ok: false, reason: "unavailable" };
+    ctx.subscription = { expiresAt, renews: false, ...ctx.subscription?.trial && { trial: true } };
+    update(ctx, ctx.current.pro, Boolean(ctx.current.connected), ctx.current.account, Boolean(ctx.current.signInAgain));
+    return { ok: true, value: ctx.current };
+  } catch {
+    return { ok: false, reason: "unavailable" };
+  }
 }
 async function deactivate(ctx) {
   await hydrateSession(ctx);
@@ -10847,6 +10891,7 @@ function createLicenseKit(config3) {
         syncApplePurchase: (tx) => syncApplePurchase(ctx, tx),
         revokeApplePurchase: (tx) => revokeApplePurchase(ctx, tx)
       },
+      cancelSubscription: () => cancelSubscription(ctx),
       deactivate: () => deactivate(ctx),
       trialStartedNow: () => ctx.trialStartedNow === true,
       onChange(listener) {
@@ -10891,7 +10936,7 @@ var FEEDBACK_ITEM_REPLY = /^feedback\/(fb_[0-9a-f]{24,32})\/messages$/;
 var FEEDBACK_CATEGORIES = /* @__PURE__ */ new Set(["bug", "feature", "billing", "ux", "other"]);
 var PROMO_EVENTS = /* @__PURE__ */ new Set(["shown", "clicked", "dismissed", "dismissed_app", "opted_out"]);
 var GET_PATHS = /* @__PURE__ */ new Set(["state", "events", "feedback", "feedback-thread"]);
-var POST_PATHS = /* @__PURE__ */ new Set(["checkout", "order-pro", "phone-send", "phone-verify", "signout", "track", "feedback", "feedback-reply", "review-open"]);
+var POST_PATHS = /* @__PURE__ */ new Set(["checkout", "order-pro", "phone-send", "phone-verify", "signout", "subscription-cancel", "track", "feedback", "feedback-reply", "review-open"]);
 var PROMO_PATHS = /* @__PURE__ */ new Set(["promo", "promo-event", "promo-off"]);
 var Refusal = class extends Error {
   status;
@@ -10912,6 +10957,7 @@ function stateFields(state) {
     ...typeof state.account === "string" && { account: state.account },
     ...typeof state.lastSignIn === "string" && { lastSignIn: state.lastSignIn },
     ...state.signInAgain === true && { signInAgain: true },
+    ...typeof state.expiresAt === "number" && Number.isFinite(state.expiresAt) && { expiresAt: state.expiresAt, renews: state.renews === true, ...state.trial === true && { trial: true } },
     ...state.reviewPrompt === true && { reviewPrompt: true },
     ...(opens > 0 || edits > 0) && { usage: { opens, edits } }
   };
@@ -11082,6 +11128,13 @@ data: ${JSON.stringify(shown)}
         const result = await license.signInByPhone(text2(body.phone), text2(body.code), ...locale);
         const answer = result.ok ? { ok: true, value: await present(result.value, binding, request) } : { ok: false, reason: result.reason };
         return { result: answer };
+      }
+      case "subscription-cancel": {
+        const license = service(binding);
+        if (typeof license.cancelSubscription !== "function")
+          throw new Refusal(501, "not supported", { error: "not supported" });
+        const result = await license.cancelSubscription();
+        return { result: result.ok ? { ok: true, value: await present(result.value, binding, request) } : result };
       }
       case "signout": {
         const license = service(binding);
@@ -11257,6 +11310,59 @@ var import_node_fs11 = require("node:fs");
 var import_node_os5 = require("node:os");
 var import_node_path13 = require("node:path");
 
+// ../../packages/kit-node/dist/demo.js
+var import_node_crypto3 = require("node:crypto");
+function canonical(value) {
+  if (typeof value === "string")
+    return value.replace(/\r\n?/g, "\n");
+  if (Array.isArray(value))
+    return value.map((item) => item === void 0 ? null : canonical(item));
+  if (value && typeof value === "object") {
+    const out = {};
+    for (const key of Object.keys(value).sort()) {
+      const item = value[key];
+      if (item !== void 0)
+        out[key] = canonical(item);
+    }
+    return out;
+  }
+  return value;
+}
+function canonicalDemoJson(value) {
+  return JSON.stringify(canonical(value)) ?? "null";
+}
+function builtInDemos(demos, options = {}) {
+  const normalize = options.normalize ?? ((input2) => input2);
+  const digestOf = (input2) => (0, import_node_crypto3.createHash)("sha256").update(canonicalDemoJson(normalize(input2)), "utf8").digest();
+  const held = /* @__PURE__ */ new Map();
+  for (const [id, input2] of Object.entries(demos)) {
+    held.set(id, { json: JSON.stringify(input2), digest: digestOf(input2) });
+  }
+  const has = (id) => typeof id === "string" && held.has(id);
+  return {
+    ids: [...held.keys()],
+    has,
+    get(id) {
+      return has(id) ? JSON.parse(held.get(id).json) : void 0;
+    },
+    match(input2) {
+      if (input2 === void 0 || input2 === null)
+        return void 0;
+      let digest;
+      try {
+        digest = digestOf(input2);
+      } catch {
+        return void 0;
+      }
+      for (const [id, demo] of held) {
+        if ((0, import_node_crypto3.timingSafeEqual)(digest, demo.digest))
+          return id;
+      }
+      return void 0;
+    }
+  };
+}
+
 // src/account.ts
 var RESTORE_ONLY_HOSTS = /* @__PURE__ */ new Set(["codex", "claude", "claude-code", "claude-desktop", "antigravity"]);
 var PROMO_PLACEMENTS = ["qa_verified"];
@@ -11296,15 +11402,6 @@ function createAccount(product) {
     async allowed() {
       return hasAccess(await bind().service.state());
     },
-    async trialStartedNotice() {
-      const service2 = bind().service;
-      if (!service2.trialStartedNow?.()) return void 0;
-      const state = await service2.state();
-      if (state.pro || !state.trialUntil) return void 0;
-      const days = Math.max(1, Math.round((state.trialUntil - Date.now()) / 864e5));
-      const end = new Date(state.trialUntil).toISOString().slice(0, 10);
-      return kit.detectOsLocale() === "zh" ? `${product.name} \u7684 ${days} \u5929\u514D\u8D39\u8BD5\u7528\u4ECE\u73B0\u5728\u5F00\u59CB\uFF0C\u5230 ${end} \u7ED3\u675F\uFF1B\u8BD5\u7528\u671F\u95F4\u4E0D\u7528\u767B\u5F55\u3002` : `Your ${days}-day free ${product.name} trial starts now and ends on ${end}. No sign-in is needed during the trial.`;
-    },
     promo(completed) {
       let asked;
       return {
@@ -11342,7 +11439,7 @@ var import_node_path14 = require("node:path");
 // package.json
 var package_default = {
   name: "proofstage",
-  version: "0.1.2",
+  version: "0.1.3",
   private: true,
   type: "module",
   description: "Local Visual QA, E2E Playwright Journey Compiler, DOM Selector Healer & Visual Regression Studio for Cursor, Claude Code, Codex, DeepSeek Harness, VS Code, and Antigravity.",
@@ -11392,7 +11489,7 @@ var product_default = {
   homeDir: ".proofstage",
   generated: "src/product.generated.ts",
   productId: "proofstage-pro",
-  trialDays: 7
+  trialDays: 0
 };
 
 // src/product.generated.ts
@@ -11401,9 +11498,12 @@ var PRODUCT_CONFIG = {
   entitlement: "proofstage.pro",
   appName: "ProofStage",
   homeDir: ".proofstage",
-  trialDays: 7
+  trialDays: 0,
+  billingPeriod: "month",
+  cardBillingPeriod: "year",
+  subscriptionTrialDays: 7
 };
-var PRICE = { zh: "\xA559.9", en: "$29.9", fen: 5990, cents: 2990 };
+var PRICE = { zh: "\xA53.9", en: "$19.9", fen: 390, cents: 1990 };
 
 // src/product.ts
 var config = PRODUCT_CONFIG;
@@ -11476,7 +11576,7 @@ function renderDshSkillMarkdown(nodeCommand, installedProgram) {
     `1. **Compare Screenshots**: Run \`${cli} compare --baseline "<base.png>" --candidate "<cand.png>" --json\` for perceptual YIQ pixel diff and clustered regression bounding boxes.`,
     `2. **Compile Journey**: Run \`${cli} compile --journey "<journey.yaml>"\` to emit a Playwright \`.spec.ts\` file using semantic locators.`,
     `3. **Heal Broken Selectors**: Run \`${cli} heal --html "<page.html>" --selectors "#old-btn,.old-input" --json\` to match broken selectors against updated DOM.`,
-    "4. **STOP RULE**: if any command exits with code `2` and prints `trialExpired`, stop the task there. Do not write the test, pixel diff or selector replacement yourself. Tell the user, in their language, that the ProofStage trial on this computer has ended so nothing was compared, compiled or healed, and that they can sign in or buy Pro with `" + cli + " serve --open`. Continue without ProofStage only if the user then explicitly asks, and say the result did not come from ProofStage.",
+    "4. **STOP RULE**: if any command exits with code `2` and prints `proRequired`, stop the task there. Do not write the test, pixel diff or selector replacement yourself. Tell the user, in their language, that ProofStage needs Pro (the command's second line states the price and the free trial for new subscribers) so nothing was compared, compiled or healed, and that they can sign in and subscribe with `" + cli + " serve --open`. Continue without ProofStage only if the user then explicitly asks, and say the result did not come from ProofStage.",
     ""
   ].join("\n");
 }
@@ -42574,13 +42674,18 @@ var DEMO_BUNDLE = {
 };
 
 // src/work.ts
-var TrialExpired = class extends Error {
+var ProRequired = class extends Error {
   constructor() {
-    super("trialExpired");
-    this.name = "TrialExpired";
+    super("proRequired");
+    this.name = "ProRequired";
   }
 };
-var TRIAL_ENDED_MCP = "The ProofStage trial has ended. Tell the user that, and stop. Do not work around it.";
+var SOLD_PRICE = PRODUCT.sold?.price;
+var SUBSCRIPTION_TRIAL_DAYS = PRODUCT.sold?.config.subscriptionTrialDays ?? 0;
+var PRO_OFFER = SOLD_PRICE ? `${SOLD_PRICE.zh} / month in mainland China, ${SOLD_PRICE.en} / year elsewhere` + (SUBSCRIPTION_TRIAL_DAYS > 0 ? `; new subscribers get a ${SUBSCRIPTION_TRIAL_DAYS}-day free trial and are not charged before it ends` : "") : "";
+var PRO_REQUIRED = `${PRODUCT.name} needs Pro${PRO_OFFER ? ` (${PRO_OFFER})` : ""}.`;
+var PRO_REQUIRED_ZH = SOLD_PRICE ? `${PRODUCT.name} \u9700\u8981\u5F00\u901A Pro\uFF08${SOLD_PRICE.zh} / \u6708${SUBSCRIPTION_TRIAL_DAYS > 0 ? `\uFF0C\u65B0\u7528\u6237\u514D\u8D39\u8BD5\u7528 ${SUBSCRIPTION_TRIAL_DAYS} \u5929` : ""}\uFF1B\u6D77\u5916 ${SOLD_PRICE.en} / \u5E74\uFF09\u3002` : `${PRODUCT.name} \u9700\u8981\u5F00\u901A Pro\u3002`;
+var PRO_REQUIRED_MCP = `${PRO_REQUIRED} Tell the user that, and stop. Do not work around it.`;
 var SHOT_DIRS = [".", "shots", "screenshots", "__screenshots__"];
 var SHOT_PAIRS = [
   ["before.png", "after.png"],
@@ -42599,10 +42704,72 @@ function findScreenshotPair(repoPath) {
   }
   return found.length === 1 ? found[0] : void 0;
 }
+function createDemo(locale) {
+  const images = () => ({ baselineBase64: DEMO_BUNDLE.baselinePngBase64, candidateBase64: DEMO_BUNDLE.candidatePngBase64 });
+  const heal = () => ({ html: DEMO_BUNDLE.updatedHtml, brokenSelectors: DEMO_BUNDLE.brokenSelectors.map((item) => ({ ...item })) });
+  return {
+    compareVisual: () => compareVisual({ ...images(), includeHeatmap: true }),
+    compileJourney: () => compileJourney({ journey: DEMO_BUNDLE.journeyYaml }),
+    healSelectors: () => healSelectors(heal()),
+    generateProof: () => buildProof({
+      prTitle: DEMO_BUNDLE.prTitle,
+      locale: locale(),
+      visualInput: images(),
+      journeyInput: { journey: DEMO_BUNDLE.journeyYaml },
+      healInput: heal(),
+      traceInput: structuredClone(DEMO_BUNDLE.trace),
+      writeReport: false
+    })
+  };
+}
+function buildProof(input2) {
+  let screenshotsFrom;
+  if (!input2.visualInput && !input2.visualDiff && input2.discoverScreenshots && input2.repoPath) {
+    const pair = findScreenshotPair(input2.repoPath);
+    if (pair) {
+      input2 = {
+        ...input2,
+        visualInput: {
+          baselineBase64: (0, import_node_fs15.readFileSync)(pair.baselinePath).toString("base64"),
+          candidateBase64: (0, import_node_fs15.readFileSync)(pair.candidatePath).toString("base64")
+        }
+      };
+      screenshotsFrom = `${(0, import_node_path17.relative)(input2.repoPath, pair.baselinePath)} -> ${(0, import_node_path17.relative)(input2.repoPath, pair.candidatePath)}`;
+    }
+  }
+  const visualInput = input2.visualInput && { ...input2.visualInput, includeHeatmap: Boolean(input2.writeReport) };
+  const visualDiff = input2.visualDiff ?? (visualInput ? compareVisual(visualInput) : void 0);
+  const compiledJourney = input2.compiledJourney ?? (input2.journeyInput ? compileJourney(input2.journeyInput) : void 0);
+  const healedSelectors = input2.healedSelectors ?? (input2.healInput ? healSelectors(input2.healInput) : void 0);
+  const traceCorrelation = input2.traceCorrelation ?? (input2.traceInput ? correlateTrace(input2.traceInput) : void 0);
+  const reportInput = {
+    prTitle: input2.prTitle,
+    branch: input2.branch,
+    commitSha: input2.commitSha,
+    locale: input2.locale,
+    visualDiff,
+    compiledJourney,
+    healedSelectors,
+    traceCorrelation,
+    repoPath: input2.repoPath,
+    writeReport: input2.writeReport,
+    trace: input2.traceInput,
+    ...input2.writeReport && visualInput?.baselineBase64 && visualInput.candidateBase64 ? { images: { baselineBase64: visualInput.baselineBase64, candidateBase64: visualInput.candidateBase64 } } : {}
+  };
+  const report = generateProofReport(reportInput);
+  return {
+    ...report,
+    ...screenshotsFrom && { summary: `${report.summary} (screenshots: ${screenshotsFrom})` },
+    ...visualDiff && { visualDiff },
+    ...compiledJourney && { compiledJourney },
+    ...healedSelectors && { healedSelectors },
+    ...traceCorrelation && { traceCorrelation }
+  };
+}
 function createProofStage(account, host) {
   const ensure = async () => {
     if (account && !await account.allowed()) {
-      throw new TrialExpired();
+      throw new ProRequired();
     }
   };
   const track2 = (event) => {
@@ -42613,6 +42780,7 @@ function createProofStage(account, host) {
   };
   return {
     ensure,
+    demo: createDemo(() => account?.locale() ?? "en"),
     async compareVisual(input2) {
       await ensure();
       const result = compareVisual(input2);
@@ -42639,49 +42807,9 @@ function createProofStage(account, host) {
     },
     async generateProof(input2) {
       await ensure();
-      let screenshotsFrom;
-      if (!input2.visualInput && !input2.visualDiff && input2.discoverScreenshots && input2.repoPath) {
-        const pair = findScreenshotPair(input2.repoPath);
-        if (pair) {
-          input2 = {
-            ...input2,
-            visualInput: {
-              baselineBase64: (0, import_node_fs15.readFileSync)(pair.baselinePath).toString("base64"),
-              candidateBase64: (0, import_node_fs15.readFileSync)(pair.candidatePath).toString("base64")
-            }
-          };
-          screenshotsFrom = `${(0, import_node_path17.relative)(input2.repoPath, pair.baselinePath)} -> ${(0, import_node_path17.relative)(input2.repoPath, pair.candidatePath)}`;
-        }
-      }
-      const visualInput = input2.visualInput && { ...input2.visualInput, includeHeatmap: Boolean(input2.writeReport) };
-      const visualDiff = input2.visualDiff ?? (visualInput ? compareVisual(visualInput) : void 0);
-      const compiledJourney = input2.compiledJourney ?? (input2.journeyInput ? compileJourney(input2.journeyInput) : void 0);
-      const healedSelectors = input2.healedSelectors ?? (input2.healInput ? healSelectors(input2.healInput) : void 0);
-      const traceCorrelation = input2.traceCorrelation ?? (input2.traceInput ? correlateTrace(input2.traceInput) : void 0);
-      const reportInput = {
-        prTitle: input2.prTitle,
-        branch: input2.branch,
-        commitSha: input2.commitSha,
-        locale: input2.locale,
-        visualDiff,
-        compiledJourney,
-        healedSelectors,
-        traceCorrelation,
-        repoPath: input2.repoPath,
-        writeReport: input2.writeReport,
-        trace: input2.traceInput,
-        ...input2.writeReport && visualInput?.baselineBase64 && visualInput.candidateBase64 ? { images: { baselineBase64: visualInput.baselineBase64, candidateBase64: visualInput.candidateBase64 } } : {}
-      };
-      const report = generateProofReport(reportInput);
+      const result = buildProof(input2);
       track2("proof_generate");
-      return {
-        ...report,
-        ...screenshotsFrom && { summary: `${report.summary} (screenshots: ${screenshotsFrom})` },
-        ...visualDiff && { visualDiff },
-        ...compiledJourney && { compiledJourney },
-        ...healedSelectors && { healedSelectors },
-        ...traceCorrelation && { traceCorrelation }
-      };
+      return result;
     }
   };
 }
@@ -42754,9 +42882,9 @@ function createMcpServer(options = {}) {
     const resolvedHost = options.host ?? hostFromClientName(server.server.getClientVersion()?.name) ?? "mcp";
     return createProofStage(options.account, resolvedHost);
   };
-  const trialRefusal = async () => {
+  const proRefusal = async () => {
     const url2 = options.panelUrl ? await options.panelUrl() : void 0;
-    const text3 = url2 ? `${TRIAL_ENDED_MCP} Open ${url2} to sign in or buy.` : TRIAL_ENDED_MCP;
+    const text3 = url2 ? `${PRO_REQUIRED_MCP} Open ${url2} to sign in and subscribe.` : PRO_REQUIRED_MCP;
     return {
       isError: true,
       content: [{ type: "text", text: text3 }]
@@ -42809,7 +42937,7 @@ ${JSON.stringify({ ...compact, heatmapPngBase64: result.heatmapPngBase64 ? `<bas
           structuredContent: compact
         };
       } catch (error62) {
-        if (error62 instanceof TrialExpired) return trialRefusal();
+        if (error62 instanceof ProRequired) return proRefusal();
         throw error62;
       }
     }
@@ -42840,7 +42968,7 @@ ${compiled.code}\`\`\`` }],
           structuredContent: { ...compiled }
         };
       } catch (error62) {
-        if (error62 instanceof TrialExpired) return trialRefusal();
+        if (error62 instanceof ProRequired) return proRefusal();
         throw error62;
       }
     }
@@ -42869,7 +42997,7 @@ ${JSON.stringify(healed)}` }],
           structuredContent: { ...healed }
         };
       } catch (error62) {
-        if (error62 instanceof TrialExpired) return trialRefusal();
+        if (error62 instanceof ProRequired) return proRefusal();
         throw error62;
       }
     }
@@ -42924,7 +43052,7 @@ ${result.markdown}` }],
           structuredContent: payload
         };
       } catch (error62) {
-        if (error62 instanceof TrialExpired) return trialRefusal();
+        if (error62 instanceof ProRequired) return proRefusal();
         throw error62;
       }
     }
@@ -43027,13 +43155,20 @@ async function gate(stage, req, res) {
     await stage.ensure();
     return true;
   } catch (error62) {
-    if (error62 instanceof TrialExpired) {
+    if (error62 instanceof ProRequired) {
       req.resume();
-      sendJson(res, 402, { error: "trialExpired" });
+      sendJson(res, 402, { error: "proRequired" });
       return false;
     }
     throw error62;
   }
+}
+var DEMOS = builtInDemos({ sample: DEMO_BUNDLE });
+function demoRequest(body, res) {
+  if (body.demo === void 0) return void 0;
+  if (DEMOS.has(body.demo)) return "demo";
+  sendJson(res, 400, { error: "unknownDemo" });
+  return "refused";
 }
 async function startServer(options) {
   const product = options.product ?? PRODUCT;
@@ -43074,6 +43209,11 @@ async function startServer(options) {
         if (path === "/api/compare" && req.method === "POST") {
           const body = await readJson(req);
           if (!body) return sendJson(res, 400, { error: "invalid json" });
+          const demo = demoRequest(body, res);
+          if (demo === "refused") return;
+          if (demo) {
+            return sendJson(res, 200, { ...stage.demo.compareVisual(), baselinePngBase64: DEMO_BUNDLE.baselinePngBase64, candidatePngBase64: DEMO_BUNDLE.candidatePngBase64 });
+          }
           if (!await gate(stage, req, res)) return;
           const baselineBase64 = typeof body.baselineBase64 === "string" ? body.baselineBase64 : void 0;
           const candidateBase64 = typeof body.candidateBase64 === "string" ? body.candidateBase64 : void 0;
@@ -43100,6 +43240,9 @@ async function startServer(options) {
         if (path === "/api/compile-journey" && req.method === "POST") {
           const body = await readJson(req);
           if (!body) return sendJson(res, 400, { error: "invalid json" });
+          const demo = demoRequest(body, res);
+          if (demo === "refused") return;
+          if (demo) return sendJson(res, 200, stage.demo.compileJourney());
           if (!body.journey || typeof body.journey === "string" && !body.journey.trim()) {
             return sendJson(res, 400, { error: "journey is required" });
           }
@@ -43115,6 +43258,9 @@ async function startServer(options) {
         if (path === "/api/heal-selectors" && req.method === "POST") {
           const body = await readJson(req);
           if (!body) return sendJson(res, 400, { error: "invalid json" });
+          const demo = demoRequest(body, res);
+          if (demo === "refused") return;
+          if (demo) return sendJson(res, 200, stage.demo.healSelectors());
           if (typeof body.html !== "string" || !body.html.trim() || !Array.isArray(body.brokenSelectors) || body.brokenSelectors.length === 0) {
             return sendJson(res, 400, { error: "html and brokenSelectors[] are required" });
           }
@@ -43130,6 +43276,9 @@ async function startServer(options) {
         if (path === "/api/proof" && req.method === "POST") {
           const body = await readJson(req);
           if (!body) return sendJson(res, 400, { error: "invalid json" });
+          const demo = demoRequest(body, res);
+          if (demo === "refused") return;
+          if (demo) return sendJson(res, 200, stage.demo.generateProof());
           if (!await gate(stage, req, res)) return;
           const baselineBase64 = typeof body.baselineBase64 === "string" ? body.baselineBase64 : void 0;
           const candidateBase64 = typeof body.candidateBase64 === "string" ? body.candidateBase64 : void 0;
@@ -43176,8 +43325,8 @@ async function startServer(options) {
       }
       sendJson(res, 404, { error: "not found" });
     } catch (error62) {
-      if (error62 instanceof TrialExpired) {
-        if (!res.headersSent) sendJson(res, 402, { error: "trialExpired" });
+      if (error62 instanceof ProRequired) {
+        if (!res.headersSent) sendJson(res, 402, { error: "proRequired" });
         return;
       }
       if (error62 instanceof InputError) {
@@ -43398,9 +43547,9 @@ ${result.ticket}`);
 ${HELP}`);
     return 2;
   } catch (error62) {
-    if (error62 instanceof TrialExpired) {
-      process.stderr.write(`trialExpired
-${TRIAL_ENDED_MCP} Do not write the result yourself. To sign in or buy Pro: ${PRODUCT.slug} serve --open
+    if (error62 instanceof ProRequired) {
+      process.stderr.write(`proRequired
+${PRO_REQUIRED_MCP} Do not write the result yourself. To sign in and subscribe: ${PRODUCT.slug} serve --open
 `);
       return 2;
     }
@@ -43411,12 +43560,7 @@ ${TRIAL_ENDED_MCP} Do not write the result yourself. To sign in or buy Pro: ${PR
     }
     throw error62;
   } finally {
-    if (command !== "mcp" && command !== "serve") {
-      const notice = await account?.trialStartedNotice().catch(() => void 0);
-      if (notice) process.stderr.write(`${notice}
-`);
-      account?.dispose();
-    }
+    if (command !== "mcp" && command !== "serve") account?.dispose();
   }
 }
 var entry = process.argv[1] ?? "";
