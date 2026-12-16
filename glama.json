@@ -1,7 +1,7 @@
 {
   "$schema": "https://glama.ai/mcp/schemas/server.json",
   "maintainers": [
-    "zhiyuanvision-lang"
+    "gifts1912"
   ],
   "name": "proofstage-mcp",
   "description": "Local visual QA, Playwright journey compiler, DOM selector healer, and failure trace correlator: pure-TypeScript PNG perceptual YIQ diffing with bounding-box clustering, semantic Playwright generation, and PR acceptance proofs without cloud uploads."

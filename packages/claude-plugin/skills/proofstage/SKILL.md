@@ -24,4 +24,4 @@ ProofStage guides AI coding agents to verify UI changes systematically through p
 
 ## Documentation & Local Studio
 
-Full documentation, interactive visual diff Studio, and IDE integrations: https://zhiyuanv.com/proofstage.html and https://github.com/zhiyuanvision-lang/ProofStage.
+Full documentation, interactive visual diff Studio, and IDE integrations: https://zhiyuanv.com/proofstage.html and https://github.com/gifts1912/ProofStage.

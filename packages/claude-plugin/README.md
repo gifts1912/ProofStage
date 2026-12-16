@@ -4,4 +4,4 @@ Pure-declarative visual QA, E2E journey structuring, selector resilience, and PR
 
 ## Documentation & Host Integrations
 
-This directory package provides the declarative ProofStage agent skill. For full documentation, visual diff inspector workflows, and IDE integrations, visit https://zhiyuanv.com/proofstage.html and https://github.com/zhiyuanvision-lang/ProofStage.
+This directory package provides the declarative ProofStage agent skill. For full documentation, visual diff inspector workflows, and IDE integrations, visit https://zhiyuanv.com/proofstage.html and https://github.com/gifts1912/ProofStage.
