@@ -20,5 +20,5 @@ ProofStage runs 100% locally on Node.js >= 24 with zero cloud screenshot uploads
 ## Privacy & Pricing
 
 - 100% local PNG diffing, journey compilation, and trace analysis; screenshots and HTML never leave your computer.
-- Pro is a subscription: ¥3.9 / month in mainland China (WeChat Pay auto-renewal) or $19.9 / year elsewhere (card). New subscribers get a 7-day free trial: sign in, sign the WeChat contract or enter a card, and nothing is charged until day 7. Cancel any time; access lasts to the end of the paid period. There is no one-time purchase; earlier one-time purchases remain valid forever.
+- Free for your first 5 projects, without sign-in. After that Pro is a one-time purchase: ¥19.9 lifetime in mainland China (WeChat Pay) or $5 lifetime elsewhere (card), both with a 7-day full refund.
 - Documentation: https://zhiyuanv.com/proofstage.html · Privacy Policy: https://zhiyuanv.com/software.html#proofstage-privacy

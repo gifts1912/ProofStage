@@ -4,6 +4,6 @@ Local visual regression diffing (pure-TS PNG perceptual YIQ + connected-componen
 
 - Pure-TypeScript PNG YIQ diffing & bounding-box heatmaps (zero native deps)
 - Journey compiler preferring `getByRole` / `getByLabel` / `getByTestId` + DOM selector healer
-- Pro subscription: ¥3.9 / month (mainland China, WeChat Pay) or $19.9 / year (card); 7-day free trial for new subscribers after signing in, cancel any time
+- Free for your first 5 projects, without sign-in. After that Pro is ¥19.9 lifetime (7-day full refund) in mainland China or $5 lifetime (7-day full refund) elsewhere
 
 Homepage: https://zhiyuanv.com/proofstage.html

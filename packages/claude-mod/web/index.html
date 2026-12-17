@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>ProofStage</title>
+  <link rel="icon" href="data:," />
+  <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+  <header id="bar">
+    <div class="brand">
+      <strong id="app-name">ProofStage</strong>
+      <span id="app-version"></span>
+      <span id="status-badge" class="badge"></span>
+    </div>
+    <div class="bar-actions">
+      <button id="try-example" type="button" class="btn btn-secondary" data-ps-text="tryExample"></button>
+      <div id="account-slot"></div>
+    </div>
+  </header>
+
+  <main id="content" class="studio">
+    <div id="demo-note"></div>
+    <section class="panel-grid">
+      <section class="card full-span">
+        <div class="card-head">
+          <h2 data-ps-text="visualHeading"></h2>
+          <div class="row-actions">
+            <span id="diff-metrics" class="metrics-pill"></span>
+            <button id="btn-compare" type="button" class="btn btn-primary" data-ps-text="compareBtn"></button>
+          </div>
+        </div>
+        <div class="visual-inputs">
+          <div class="visual-input" data-drop="baseline">
+            <label class="field-label" for="baseline-input" data-ps-text="baselineLabel"></label>
+            <input id="baseline-input" type="text" data-ps-placeholder="base64Placeholder" />
+            <div class="file-row">
+              <button type="button" class="btn btn-secondary" data-pick="baseline-file" data-ps-text="baselineChoose"></button>
+              <input id="baseline-file" type="file" accept="image/png,.png" data-ps-label="baselineChoose" hidden />
+              <span id="baseline-name" class="hint-line"></span>
+            </div>
+          </div>
+          <div class="visual-input" data-drop="candidate">
+            <label class="field-label" for="candidate-input" data-ps-text="candidateLabel"></label>
+            <input id="candidate-input" type="text" data-ps-placeholder="base64Placeholder" />
+            <div class="file-row">
+              <button type="button" class="btn btn-secondary" data-pick="candidate-file" data-ps-text="candidateChoose"></button>
+              <input id="candidate-file" type="file" accept="image/png,.png" data-ps-label="candidateChoose" hidden />
+              <span id="candidate-name" class="hint-line"></span>
+            </div>
+          </div>
+        </div>
+        <div id="visual-status" class="status" role="alert" hidden></div>
+        <div class="row-actions">
+          <button id="btn-swipe" type="button" class="btn btn-secondary" data-ps-text="swipeBtn" aria-pressed="false" disabled></button>
+          <button id="download-heatmap" type="button" class="btn btn-secondary" data-ps-text="downloadHeatmap" disabled></button>
+        </div>
+        <div id="swipe-view" class="swipe" hidden>
+          <div id="swipe-stage" class="swipe-stage img-wrap">
+            <img id="swipe-before" alt="" />
+            <img id="swipe-after" alt="" />
+            <span id="swipe-line" aria-hidden="true"></span>
+          </div>
+          <label class="field-label" for="swipe-range" data-ps-text="swipeLabel"></label>
+          <input id="swipe-range" type="range" min="0" max="100" value="50" />
+        </div>
+        <div class="visual-stage">
+          <figure class="img-card">
+            <figcaption data-ps-text="baselineCaption"></figcaption>
+            <div class="img-wrap">
+              <img id="baseline-img" alt="Baseline screenshot" hidden />
+            </div>
+          </figure>
+          <figure class="img-card">
+            <figcaption data-ps-text="candidateCaption"></figcaption>
+            <div class="img-wrap overlay-wrap">
+              <img id="candidate-img" alt="Candidate screenshot" hidden />
+              <svg id="diff-overlay" aria-label="Diff bounding boxes"></svg>
+            </div>
+          </figure>
+          <figure class="img-card">
+            <figcaption data-ps-text="heatmapCaption"></figcaption>
+            <div class="img-wrap">
+              <img id="heatmap-img" alt="Visual diff heatmap" hidden />
+            </div>
+          </figure>
+        </div>
+        <ul id="regions-list" class="clean-list"></ul>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 id="journey-heading" data-ps-text="journeyHeading"></h2>
+          <button id="btn-compile" type="button" class="btn btn-primary" data-ps-text="compileBtn"></button>
+        </div>
+        <div class="file-row">
+          <button type="button" class="btn btn-secondary" data-pick="journey-file" data-ps-text="journeyChoose"></button>
+          <input id="journey-file" type="file" accept=".yaml,.yml,.json" data-ps-label="journeyChoose" hidden />
+        </div>
+        <textarea id="journey-input" rows="8" data-drop="journey" data-ps-placeholder="journeyPlaceholder" data-ps-label="journeyPlaceholder"></textarea>
+        <div id="journey-status" class="status" role="alert" hidden></div>
+        <div id="compile-stats" class="hint-line"></div>
+        <textarea id="playwright-output" rows="9" readonly aria-labelledby="journey-heading btn-compile"></textarea>
+        <ul id="compile-warnings" class="clean-list"></ul>
+        <div class="row-actions">
+          <button id="download-spec" type="button" class="btn btn-secondary" data-ps-text="downloadSpec" disabled></button>
+          <button id="copy-spec" type="button" class="btn btn-secondary" data-ps-text="copySpec" disabled></button>
+        </div>
+      </section>
+
+      <section class="card">
+        <div class="card-head">
+          <h2 data-ps-text="healHeading"></h2>
+          <button id="btn-heal" type="button" class="btn btn-primary" data-ps-text="healBtn"></button>
+        </div>
+        <div class="file-row">
+          <button type="button" class="btn btn-secondary" data-pick="html-file" data-ps-text="htmlChoose"></button>
+          <input id="html-file" type="file" accept=".html,.htm" data-ps-label="htmlChoose" hidden />
+        </div>
+        <label class="field-label" for="html-input" data-ps-text="htmlLabel"></label>
+        <textarea id="html-input" rows="5" data-drop="html"></textarea>
+        <label class="field-label" for="selectors-input" data-ps-text="selectorsLabel"></label>
+        <input id="selectors-input" type="text" data-ps-placeholder="selectorsPlaceholder" />
+        <div id="heal-status" class="status" role="alert" hidden></div>
+        <div id="heal-summary" class="hint-line"></div>
+        <ul id="healed-list" class="clean-list"></ul>
+        <div class="row-actions">
+          <button id="copy-heals" type="button" class="btn btn-secondary" data-ps-text="copyHeals" disabled></button>
+        </div>
+      </section>
+
+      <section class="card full-span">
+        <div class="card-head">
+          <h2 data-ps-text="traceHeading"></h2>
+          <div class="row-actions">
+            <span id="verdict-badge" class="badge" hidden></span>
+            <button id="btn-proof" type="button" class="btn btn-primary" data-ps-text="proofBtn"></button>
+            <button id="copy-agent-brief" type="button" class="btn btn-secondary" data-ps-text="copyTicketBtn" disabled></button>
+          </div>
+        </div>
+        <label class="field-label" for="pr-title-input" data-ps-text="prTitleLabel"></label>
+        <input id="pr-title-input" type="text" />
+        <div id="proof-status" class="status" role="alert" hidden></div>
+        <div class="trace-grid">
+          <div>
+            <div class="file-row">
+              <button type="button" class="btn btn-secondary" data-pick="trace-file" data-ps-text="traceChoose"></button>
+              <input id="trace-file" type="file" accept=".json" data-ps-label="traceChoose" hidden />
+            </div>
+            <label class="field-label" for="trace-input" data-ps-text="traceLabel"></label>
+            <textarea id="trace-input" rows="8" data-drop="trace"></textarea>
+          </div>
+          <div>
+            <div class="field-label" data-ps-text="timelineLabel"></div>
+            <ul id="trace-timeline" class="clean-list"></ul>
+          </div>
+        </div>
+        <div class="proof-outputs">
+          <div>
+            <div id="proof-label" class="field-label" data-ps-text="proofLabel"></div>
+            <textarea id="proof-output" rows="8" readonly aria-labelledby="proof-label"></textarea>
+          </div>
+          <div>
+            <div id="ticket-label" class="field-label" data-ps-text="ticketLabel"></div>
+            <textarea id="agent-brief-output" rows="8" readonly aria-labelledby="ticket-label"></textarea>
+          </div>
+        </div>
+        <div class="row-actions">
+          <button id="download-proof" type="button" class="btn btn-secondary" data-ps-text="downloadProof" disabled></button>
+          <button id="copy-proof" type="button" class="btn btn-secondary" data-ps-text="copyProof" disabled></button>
+          <button id="save-proof" type="button" class="btn btn-secondary" data-ps-text="saveProof" hidden disabled></button>
+        </div>
+      </section>
+    </section>
+
+    <div id="promo-slot"></div>
+  </main>
+
+  <div id="toast" role="status" hidden></div>
+  <script type="module" src="/main.js"></script>
+</body>
+</html>

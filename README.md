@@ -84,9 +84,9 @@ Optional environment variables:
 ## Pricing & Privacy
 
 - **100% Local**: Zero screenshot uploads, zero cloud telemetry on test artifacts, zero native C++ addons.
-- **Try before you subscribe**: the built-in example in the Studio runs without Pro and without signing in, so you see the full visual diff, compiled Playwright spec, healed selectors and proof report first. Running it on your own screenshots, journeys and pages, and downloading, copying or saving results, need Pro.
-- **Pro subscription with a 7-day free trial**: `compare`, `compile`, `heal` and `proof` (and the same tools through MCP, the Studio or an editor) need Pro. A first-time subscriber signs in, signs the WeChat Pay auto-renewal contract (or enters a card), and is not charged until the 7-day free trial ends; cancelling during the trial costs nothing. Cancel any time; access lasts to the end of the paid period. There is no trial without an account and no one-time purchase; earlier one-time purchases remain valid forever.
-- **Price by edition**: ¥3.9 / month in the Chinese edition (WeChat Pay, renews monthly), $19.9 / year in the international edition (card, renews yearly). The edition, and so the language and the one price the Studio shows, follows the computer's time zone and system language; set `PROOFSTAGE_LOCALE=zh` or `en` to choose.
+- **Free for your first 5 projects**: no sign-in needed. Comparing, compiling, healing and reporting in the same project within two hours are one use. The built-in example in the Studio never counts and stays free.
+- **Pro**: once the free uses are used up, new work needs Pro. ¥19.9 one-time lifetime in mainland China (WeChat Pay; the payment code is shown at once and Pro unlocks on payment) or $5 one-time lifetime elsewhere (card), both with a 7-day self-service full refund. Earlier purchases remain valid forever.
+- **Price by edition**: ¥19.9 one-time lifetime (7-day full refund) in the Chinese edition (WeChat Pay), $5 one-time lifetime (7-day full refund) in the international edition (card). The edition, and so the language and the one price the Studio shows, follows the computer's time zone and system language; set `PROOFSTAGE_LOCALE=zh` or `en` to choose.
 
 ## Links
 
@@ -94,13 +94,3 @@ Optional environment variables:
 - Pricing & All Products: https://zhiyuanv.com/software.html#proofstage
 - Issues & Support: https://github.com/gifts1912/ProofStage/issues
 - Privacy Policy: https://zhiyuanv.com/software.html#proofstage-privacy
-
----
-
-## More Local-First Tools by Zhiyuan Vision
-
-- **[AI Notes, Memo & Second Brain · NoteRecall](https://www.zhiyuanv.com/en/noterecall.html?utm_source=github_crosspromo)** ([GitHub](https://github.com/gifts1912/NoteRecall)) — Native macOS, Windows & Linux desktop app + local `stdio` MCP server. Keep plain-text Markdown notes in `~/NoteRecall` and your own LLM API keys strictly in `~/.noterecall` (zero cloud upload, GDPR / UK-GDPR / PIPEDA / PDPA friendly), with confirm-before-filing capture, per-item TODO progress, and character-verified date-cited Q&A (`brew install --cask gifts1912/tap/noterecall`).
-- **[Inkmap](https://www.zhiyuanv.com/en/inkmap.html?utm_source=github_crosspromo)** ([GitHub](https://github.com/gifts1912/InkMap)) — Two-way editable Markdown mind map, logic chart & Mermaid visual canvas.
-- **[ClaimDiff](https://www.zhiyuanv.com/en/claimdiff.html?utm_source=github_crosspromo)** ([GitHub](https://github.com/gifts1912/ClaimDiff)) — Feature-grouped AI git diff verification & split-commit studio.
-- **[WarmPass](https://www.zhiyuanv.com/en/warmpass.html?utm_source=github_crosspromo)** ([GitHub](https://github.com/gifts1912/WarmPass)) — Cross-agent (<1,500-token) live coding session handoff across Cursor, Claude Code, Codex & Antigravity.
-
