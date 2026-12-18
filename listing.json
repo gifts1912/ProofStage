@@ -6,6 +6,7 @@
   "displayNameMiniZh": "视觉回归·ProofStage",
   "description": "Visual regression & E2E testing: screenshot diff two PNGs with changed regions boxed, compile user journeys into Playwright test code, run selector healing on broken locators, and tie 4xx/5xx errors to steps in a PR report. 100% local.",
   "descriptionZh": "视觉回归测试与截图对比：本机对比两张 PNG 截图并框出差异区域，把用户旅程生成 Playwright 自动化测试（E2E测试），给失效选择器自愈建议，把 4xx/5xx 报错对到步骤并生成验收报告，数据不出本机。",
+  "githubDescription": "Visual regression, screenshot diff & Playwright E2E testing plugin for DeepSeek Harness, VS Code, Cursor & Claude Code. DeepSeek Harness 视觉回归测试与截图对比插件：box changed regions between two PNGs, compile user journeys into Playwright tests, repair selectors. Runs locally.",
   "capabilities": [
     "Diff baseline vs. candidate PNG screenshots in pure TypeScript YIQ perceptual space with swipe slider and regression bounding boxes",
     "Compile declarative YAML/JSON user journeys directly into deterministic Playwright E2E .spec.ts tests",
