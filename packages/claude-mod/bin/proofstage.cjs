@@ -12318,7 +12318,7 @@ var import_node_path16 = require("node:path");
 // package.json
 var package_default = {
   name: "proofstage",
-  version: "0.1.8",
+  version: "0.1.9",
   private: true,
   type: "module",
   description: "Local Visual QA, E2E Playwright Journey Compiler, DOM Selector Healer & Visual Regression Studio for Cursor, Claude Code, Codex, DeepSeek Harness, VS Code, and Antigravity.",
