@@ -7,9 +7,10 @@
   --ui-border-strong: #d1d5db;
   --ui-hover: #f3f4f6;
   --ui-primary: #2563eb;
+  --ps-primary-fill: #2563eb;
   --ui-danger: #dc2626;
   --ui-warn: #d97706;
-  --ui-ok: #059669;
+  --ui-ok: #047857;
   color-scheme: light;
 }
 :root.dark {
@@ -21,6 +22,7 @@
   --ui-border-strong: #484f58;
   --ui-hover: #21262d;
   --ui-primary: #58a6ff;
+  --ps-primary-fill: #1f6feb; /* 白字压在 #58a6ff 上只有 2.5:1 */
   --ui-danger: #f85149;
   --ui-warn: #d29922;
   --ui-ok: #3fb950;
@@ -143,7 +145,6 @@ body {
   display: block;
   width: 100%;
   height: auto;
-  image-rendering: pixelated;
 }
 #diff-overlay {
   position: absolute;
@@ -163,7 +164,7 @@ body {
 input[type="text"], textarea {
   width: 100%;
   padding: 8px 10px;
-  font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font: 12px/1.45 ui-monospace, SFMono-Regular, Menlo, Consolas, "PingFang SC", "Microsoft YaHei", monospace;
   color: var(--ui-text);
   background: var(--ui-subtle);
   border: 1px solid var(--ui-border-strong);
@@ -179,7 +180,7 @@ input[type="text"], textarea {
   border: 1px solid transparent;
 }
 .btn-primary {
-  background: var(--ui-primary);
+  background: var(--ps-primary-fill);
   color: #fff;
 }
 .btn-secondary {
@@ -238,7 +239,7 @@ input[type="text"], textarea {
 .img-wrap.swipe-stage img { position: absolute; top: 0; left: 0; height: auto; }
 #swipe-line { position: absolute; top: 0; bottom: 0; width: 2px; background: var(--ui-primary); }
 .heal-item { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
-.heal-item span { word-break: break-all; }
+.heal-item span { min-width: 0; }
 
 @media (max-width: 900px) {
   .panel-grid, .visual-stage, .visual-inputs, .trace-grid, .proof-outputs {
@@ -249,6 +250,42 @@ input[type="text"], textarea {
 /* "示例"提示的槽位：空着时不占页面网格的一行 */
 #demo-note:empty { display: none; }
 #demo-note .yunfan-demo-note { margin: 0; }
+
+[hidden] { display: none !important; }
+.tiny-images .img-wrap img { image-rendering: pixelated; }
+.btn-primary:hover:not(:disabled) { filter: brightness(1.1); }
+.btn-small { padding: 2px 10px; font-size: 12px; }
+.btn { white-space: nowrap; flex: none; }
+:is(.btn, input, textarea, summary):focus-visible { outline: 2px solid var(--ui-primary); outline-offset: 1px; }
+textarea { resize: vertical; display: block; }
+textarea[wrap="off"] { overflow-x: auto; }
+.ignore-row { display: grid; gap: 6px; }
+details > summary { font-size: 12px; color: var(--ui-muted); cursor: pointer; }
+details[open] > :not(summary) { margin-top: 8px; }
+.card { align-content: start; min-width: 0; }
+.card-head { flex-wrap: wrap; }
+.heal-item small { display: block; margin-top: 2px; color: var(--ui-muted); white-space: pre-line; }
+.clean-list li { overflow-wrap: anywhere; }
+.img-wrap { align-self: start; }
+.visual-stage .img-wrap { max-height: 480px; overflow: auto; place-items: start stretch; }
+.visual-stage .overlay-wrap #diff-overlay { height: auto; }
+.trace-grid > div { display: grid; gap: 6px; align-content: start; min-width: 0; }
+.proof-outputs > div { display: grid; gap: 6px; min-width: 0; }
+
+@media (max-width: 560px) {
+  #bar { flex-wrap: wrap; padding: 8px 12px; }
+  .studio { padding: 0 10px; margin-top: 10px; }
+}
+
+#toast { width: max-content; max-width: min(92vw, 460px); max-height: 5.4em; overflow: hidden; }
+/* 顶栏是固定的，跳到某一格时别被它盖住 */
+.card, .card [id] { scroll-margin-top: 104px; }
+
+/* 中等宽度的面板：改前改后并排，差异图占下面一整行 */
+@media (min-width: 561px) and (max-width: 900px) {
+  .visual-stage, .visual-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .visual-stage > :last-child { grid-column: 1 / -1; }
+}
 
 /*
  * Account button, account panel, upgrade dialog, email sign-in form and payment view.

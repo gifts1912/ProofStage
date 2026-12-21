@@ -3,23 +3,26 @@
   "displayName": "Visual Regression & E2E Testing · ProofStage",
   "displayNameShort": "Visual Regression · ProofStage",
   "displayNameZh": "视觉回归测试与截图对比 · ProofStage",
+  "packageNames": {
+    "harness": "dsh-proofstage"
+  },
   "displayNameMiniZh": "视觉回归·ProofStage",
-  "description": "Visual regression & E2E testing: screenshot diff two PNGs with changed regions boxed, compile user journeys into Playwright test code, run selector healing on broken locators, and tie 4xx/5xx errors to steps in a PR report. 100% local.",
-  "descriptionZh": "视觉回归测试与截图对比：本机对比两张 PNG 截图并框出差异区域，把用户旅程生成 Playwright 自动化测试（E2E测试），给失效选择器自愈建议，把 4xx/5xx 报错对到步骤并生成验收报告，数据不出本机。",
-  "githubDescription": "Visual regression, screenshot diff & Playwright E2E testing plugin for DeepSeek Harness, VS Code, Cursor & Claude Code. DeepSeek Harness 视觉回归测试与截图对比插件：box changed regions between two PNGs, compile user journeys into Playwright tests, repair selectors. Runs locally.",
+  "description": "Visual regression & E2E testing: screenshot diff with changed areas boxed, Playwright tests from plain steps, selector healing for broken locators, and why a test failed from its trace.zip or HAR. 100% local.",
+  "descriptionZh": "视觉回归测试与截图对比：对比两张 PNG 截图并框出改动，字体平滑不误报；几行步骤生成 Playwright 自动化测试（E2E测试）；修复失效的选择器；读 trace.zip 或 HAR，查出测试失败的原因。数据不出本机。",
+  "githubDescription": "Visual regression, screenshot diff & Playwright E2E testing plugin for DeepSeek Harness, VS Code, Cursor & Claude Code. DeepSeek Harness 视觉回归测试与截图对比插件：box changed areas, turn steps into Playwright tests, repair selectors, explain failed runs from trace.zip. Runs locally.",
   "capabilities": [
-    "Diff baseline vs. candidate PNG screenshots in pure TypeScript YIQ perceptual space with swipe slider and regression bounding boxes",
-    "Compile declarative YAML/JSON user journeys directly into deterministic Playwright E2E .spec.ts tests",
-    "Diagnose broken DOM selectors against live snapshots and suggest ranked accessible role/testid self-healing locators",
-    "Correlate visual regressions with console errors and HTTP 4xx/5xx traces into a single PR acceptance proof report",
-    "Store all screenshots, baselines, traces, and acceptance reports 100% locally on your computer"
+    "Compare before and after PNG screenshots with the same method as Playwright's toHaveScreenshot: changed areas boxed, font smoothing ignored, clocks or ads left out, with a before/after slider",
+    "Turn a few lines of YAML or JSON steps into a Playwright .spec.ts test that finds elements by role, label and text",
+    "Repair broken selectors against the new HTML, with suggestions that match exactly one element and uncertain ones marked",
+    "Open a Playwright trace.zip or HAR file to find the request, page error or console error behind a failed step, and write a PR acceptance report",
+    "Keep all screenshots, pages, traces and reports on your computer"
   ],
   "capabilitiesZh": [
-    "纯 TypeScript 本机执行 YIQ 感知色差像素级对比，提供前后滑动卷帘与视觉回归差异边界框标注",
-    "将声明式 YAML/JSON 用户验收旅程一键编译为可直接运行的确定性 Playwright E2E .spec.ts 测试代码",
-    "自动诊断失效 DOM 选择器，基于语义角色（Role）与测试锚点给出高稳定度自愈选择器替换建议",
-    "将视觉像素偏移与浏览器控制台报错、HTTP 4xx/5xx 网络异常自动关联，生成可归档的 PR 验收报告",
-    "所有基线截图、回归差分图、运行轨迹与验收报告 100% 保存在本机工作区，画面与数据不出本机"
+    "对比改前和改后的 PNG 截图，方法与 Playwright 的 toHaveScreenshot 相同：框出改动，字体平滑不算，时间、广告等区域可以不比，还能拖动分界线看前后两版",
+    "用几行 YAML 或 JSON 步骤生成可直接运行的 Playwright .spec.ts 测试，按角色、标签和文字找元素",
+    "拿新页面的 HTML 修复失效的选择器，每条建议只命中一个元素，拿不准的会标出来",
+    "打开 Playwright 的 trace.zip 或 HAR 文件，找出失败那一步背后的请求、页面异常或控制台报错，并生成 PR 验收报告",
+    "截图、页面、运行记录和报告都留在本机"
   ],
   "keywords": [
     "visual regression",

@@ -4,5 +4,5 @@
     "gifts1912"
   ],
   "name": "proofstage-mcp",
-  "description": "Local visual QA, Playwright journey compiler, DOM selector healer, and failure trace correlator: pure-TypeScript PNG perceptual YIQ diffing with bounding-box clustering, semantic Playwright generation, and PR acceptance proofs without cloud uploads."
+  "description": "Compare screenshots the way Playwright does, turn user steps into Playwright tests, repair broken selectors, and find why a test failed from trace.zip or HAR. PR acceptance reports, all on your computer."
 }

@@ -1,15 +1,15 @@
 # Visual Regression & E2E Testing · ProofStage
 
-**Visual regression & E2E testing: screenshot diff two PNGs with changed regions boxed, compile user journeys into Playwright test code, run selector healing on broken locators, and tie 4xx/5xx errors to steps in a PR report. 100% local.**
+**Visual regression & E2E testing: screenshot diff with changed areas boxed, Playwright tests from plain steps, selector healing for broken locators, and why a test failed from its trace.zip or HAR. 100% local.**
 
-ProofStage runs 100% locally on Node.js >= 24 with zero cloud screenshot uploads or native C++ image dependencies.
+ProofStage does its work on your computer with Node.js >= 24. Screenshots are never uploaded, and there is nothing native to compile.
 
 ## Features
 
-- **Pure-TS PNG YIQ Visual Diff**: Decodes baseline & candidate PNGs (all 5 PNG scanline filters), computes NTSC YIQ perceptual pixel deltas with anti-aliasing tolerance, clusters regression regions into bounding boxes via BFS, and generates diff heatmaps.
-- **Playwright Journey Compiler**: Compiles declarative YAML/JSON user journeys into resilient `.spec.ts` files preferring `getByRole`, `getByLabel`, and `getByTestId`.
-- **DOM Selector Healer**: Scores broken CSS/test selectors against updated HTML snippets using role, label, text, `data-testid`, `id`, and token similarity.
-- **Trace Root-Cause & PR Proof**: Correlates step timelines with `console.error`, `pageerror`, and `4xx/5xx` HTTP failures into `.proofstage/proof.md` and `<proofstage_ticket>`.
+- **Screenshot comparison**: Uses pixelmatch, the algorithm behind Playwright's `toHaveScreenshot`. Font smoothing is ignored, changed areas are boxed, and you can leave out areas such as clocks and ads.
+- **Playwright tests from plain steps**: A few lines of YAML or JSON become a `.spec.ts` that uses `getByRole`, `getByLabel` and `getByTestId`.
+- **Selector repair**: Finds the same element in the new HTML, more accurately when you also give the old HTML. Every suggestion matches exactly one element, and uncertain ones are marked.
+- **Why a test failed**: Open Playwright's `trace.zip` or a HAR file to see which request, page error or console error broke which step, and get a PR report plus a brief for your coding agent.
 
 ## Commands
 

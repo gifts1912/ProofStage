@@ -2,7 +2,7 @@
 
 [![gifts1912/ProofStage MCP server](https://glama.ai/mcp/servers/gifts1912/ProofStage/badges/score.svg)](https://glama.ai/mcp/servers/gifts1912/ProofStage)
 
-> **Local visual regression diffing (pure-TS PNG perceptual YIQ + bounding boxes), Playwright user-journey compilation, DOM selector healing, and failure trace root-cause PR proofs — 100% locally.**
+> **Compare screenshots, turn user steps into Playwright tests, repair broken selectors, and find out why a test failed. All on your computer.**
 
 ![ProofStage Demo](assets/demo-proofstage-en.gif)
 
@@ -10,13 +10,13 @@
 
 When AI coding agents ship UI and full-stack changes, three QA gaps slow down PRs: unquantified visual regressions across screenshots, brittle CSS/positional E2E selectors that break on every refactor, and backend `5xx` HTTP errors misdiagnosed as flaky UI locators.
 
-ProofStage runs 100% locally on Node.js >= 24 with zero cloud screenshot uploads, zero LLM calls, and zero native C++ addons:
+ProofStage runs on your computer with Node.js >= 24. No screenshot uploads, no LLM calls, no native addons:
 
-- **Perceptual PNG YIQ Visual Diff (`proofstage_compare_visual`)**: Pure-TypeScript PNG encoder/decoder (`node:zlib` + all 5 scanline unfilter modes), NTSC YIQ perceptual delta with anti-aliasing tolerance, BFS connected-component bounding-box clustering (`regions[]`), and diff heatmap PNG generation.
-- **Journey-to-Playwright Compiler (`proofstage_compile_journey`)**: Compiles declarative YAML/JSON user journeys into resilient Playwright `.spec.ts` tests preferring `getByRole`, `getByLabel`, `getByPlaceholder`, and `getByTestId`.
-- **DOM Selector Healer (`proofstage_heal_selectors`)**: Matches broken CSS/test selectors against updated HTML DOM snippets using weighted role/label/text/`data-testid`/`id`/token similarity scoring.
-- **Trace Root-Cause & PR Proof (`proofstage_generate_proof`)**: Correlates failing step timelines with `console.error`, uncaught page errors, and `4xx/5xx` network events to emit `.proofstage/proof.md` and `<proofstage_ticket>`.
-- **Local Visual QA Studio (`proofstage_open`)**: Opens a `127.0.0.1` Studio with side-by-side screenshot diff overlays, 1-click zero-setup demo (`?demo=1`), and `<proofstage_ticket>` export.
+- **Compare screenshots (`proofstage_compare_visual`)**: uses [pixelmatch](https://github.com/mapbox/pixelmatch), the comparison behind Playwright's `toHaveScreenshot`. Font smoothing is ignored, changed areas are boxed, clocks and ads can be left out, and a diff image can be saved.
+- **Turn steps into tests (`proofstage_compile_journey`)**: a few lines of YAML or JSON become a Playwright `.spec.ts` that uses `getByRole`, `getByLabel`, `getByPlaceholder` and `getByTestId`.
+- **Repair selectors (`proofstage_heal_selectors`)**: finds the same element in the new HTML, more accurately when you also give the old HTML. Every suggestion matches exactly one element, and uncertain ones are marked instead of guessed.
+- **Find why a test failed (`proofstage_generate_proof`)**: reads Playwright's `trace.zip` or a HAR file and names the request, page error or console error behind the failing step, with the response the server sent. Writes `.proofstage/proof.md` and a `<proofstage_ticket>` for your coding agent.
+- **Studio (`proofstage_open`)**: all of the above in a local page, with a before/after slider and a one-click example.
 
 ## Install
 
@@ -53,10 +53,10 @@ codex plugin marketplace add gifts1912/ProofStage
 Compare screenshots, compile a YAML journey into Playwright, heal broken selectors against updated HTML, and generate a PR acceptance proof from the CLI:
 
 ```bash
-npx -y proofstage-mcp@latest compare --baseline before.png --candidate after.png --json
+npx -y proofstage-mcp@latest compare --baseline before.png --candidate after.png --ignore 680,20,90,20 --out diff.png
 npx -y proofstage-mcp@latest compile --journey journey.yaml
-npx -y proofstage-mcp@latest heal --html new.html --selectors "#submit-btn,.btn-pay-old"
-npx -y proofstage-mcp@latest proof --repo . --write   # uses shots/before.png + shots/after.png if present, or pass --baseline / --candidate
+npx -y proofstage-mcp@latest heal --html new.html --previous-html old.html --selectors "#submit-btn,.btn-pay-old"
+npx -y proofstage-mcp@latest proof --repo . --trace test-results/checkout/trace.zip --write   # uses shots/before.png + shots/after.png if present, or pass --baseline / --candidate
 npx -y proofstage-mcp@latest serve --open
 ```
 
@@ -83,7 +83,7 @@ Optional environment variables:
 
 ## Pricing & Privacy
 
-- **100% Local**: Zero screenshot uploads, zero cloud telemetry on test artifacts, zero native C++ addons.
+- **Your files stay on your computer**: screenshots, pages and traces are never uploaded. The network is used for signing in, buying and checking Pro.
 - **Free for your first 5 projects**: no sign-in needed. Comparing, compiling, healing and reporting in the same project within two hours are one use. The built-in example in the Studio never counts and stays free.
 - **Pro**: once the free uses are used up, new work needs Pro. ¥19.9 one-time lifetime in mainland China (WeChat Pay; the payment code is shown at once and Pro unlocks on payment) or $5 one-time lifetime elsewhere (card), both with a 7-day self-service full refund. Earlier purchases remain valid forever.
 - **Price by edition**: ¥19.9 one-time lifetime (7-day full refund) in the Chinese edition (WeChat Pay), $5 one-time lifetime (7-day full refund) in the international edition (card). The edition, and so the language and the one price the Studio shows, follows the computer's time zone and system language; set `PROOFSTAGE_LOCALE=zh` or `en` to choose.

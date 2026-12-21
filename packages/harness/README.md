@@ -1,9 +1,12 @@
 # Visual Regression & E2E Testing · ProofStage (`dsh-proofstage`)
 
-Local visual regression diffing (pure-TS PNG perceptual YIQ + connected-component bounding boxes), declarative YAML/JSON user-journey to Playwright `.spec.ts` compilation, DOM selector healing, and failure trace correlation — 100% locally inside DeepSeek Harness.
+Check UI changes inside DeepSeek Harness: compare screenshots, get Playwright tests from plain steps, repair broken selectors, and find out why a test failed. Everything runs on your computer.
 
-- Pure-TypeScript PNG YIQ diffing & bounding-box heatmaps (zero native deps)
-- Journey compiler preferring `getByRole` / `getByLabel` / `getByTestId` + DOM selector healer
+- **Compare screenshots**: changed areas are boxed, font smoothing is ignored, and clocks or ads can be left out. The comparison is the one Playwright's `toHaveScreenshot` uses
+- **Write tests**: a few lines of YAML become a Playwright test that finds buttons and fields by role, label and text
+- **Repair selectors**: give the new page (and the old one if you have it); each suggestion matches exactly one element, and uncertain ones are marked
+- **Find the cause**: open Playwright's `trace.zip` or a HAR file to see which request or page error broke which step
+- **Report**: an acceptance report for reviewers and a fix brief for your coding agent
 - Free for your first 5 projects, without sign-in. After that Pro is ¥19.9 lifetime (7-day full refund) in mainland China or $5 lifetime (7-day full refund) elsewhere
 
 Homepage: https://zhiyuanv.com/proofstage.html

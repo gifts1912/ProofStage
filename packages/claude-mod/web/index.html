@@ -43,7 +43,7 @@
           </div>
           <div class="visual-input" data-drop="candidate">
             <label class="field-label" for="candidate-input" data-ps-text="candidateLabel"></label>
-            <input id="candidate-input" type="text" data-ps-placeholder="base64Placeholder" />
+            <input id="candidate-input" type="text" data-ps-placeholder="candidatePlaceholder" />
             <div class="file-row">
               <button type="button" class="btn btn-secondary" data-pick="candidate-file" data-ps-text="candidateChoose"></button>
               <input id="candidate-file" type="file" accept="image/png,.png" data-ps-label="candidateChoose" hidden />
@@ -51,8 +51,12 @@
             </div>
           </div>
         </div>
+        <div class="ignore-row">
+          <label class="field-label" for="ignore-input" data-ps-text="ignoreLabel"></label>
+          <input id="ignore-input" type="text" data-ps-placeholder="ignorePlaceholder" />
+        </div>
         <div id="visual-status" class="status" role="alert" hidden></div>
-        <div class="row-actions">
+        <div id="visual-actions" class="row-actions" hidden>
           <button id="btn-swipe" type="button" class="btn btn-secondary" data-ps-text="swipeBtn" aria-pressed="false" disabled></button>
           <button id="download-heatmap" type="button" class="btn btn-secondary" data-ps-text="downloadHeatmap" disabled></button>
         </div>
@@ -65,24 +69,24 @@
           <label class="field-label" for="swipe-range" data-ps-text="swipeLabel"></label>
           <input id="swipe-range" type="range" min="0" max="100" value="50" />
         </div>
-        <div class="visual-stage">
+        <div id="visual-stage" class="visual-stage" hidden>
           <figure class="img-card">
             <figcaption data-ps-text="baselineCaption"></figcaption>
             <div class="img-wrap">
-              <img id="baseline-img" alt="Baseline screenshot" hidden />
+              <img id="baseline-img" data-ps-alt="baselineCaption" alt="" hidden />
             </div>
           </figure>
           <figure class="img-card">
             <figcaption data-ps-text="candidateCaption"></figcaption>
             <div class="img-wrap overlay-wrap">
-              <img id="candidate-img" alt="Candidate screenshot" hidden />
-              <svg id="diff-overlay" aria-label="Diff bounding boxes"></svg>
+              <img id="candidate-img" data-ps-alt="candidateCaption" alt="" hidden />
+              <svg id="diff-overlay" aria-hidden="true"></svg>
             </div>
           </figure>
           <figure class="img-card">
             <figcaption data-ps-text="heatmapCaption"></figcaption>
             <div class="img-wrap">
-              <img id="heatmap-img" alt="Visual diff heatmap" hidden />
+              <img id="heatmap-img" data-ps-alt="heatmapCaption" alt="" hidden />
             </div>
           </figure>
         </div>
@@ -101,7 +105,7 @@
         <textarea id="journey-input" rows="8" data-drop="journey" data-ps-placeholder="journeyPlaceholder" data-ps-label="journeyPlaceholder"></textarea>
         <div id="journey-status" class="status" role="alert" hidden></div>
         <div id="compile-stats" class="hint-line"></div>
-        <textarea id="playwright-output" rows="9" readonly aria-labelledby="journey-heading btn-compile"></textarea>
+        <textarea id="playwright-output" rows="9" readonly wrap="off" aria-labelledby="journey-heading btn-compile"></textarea>
         <ul id="compile-warnings" class="clean-list"></ul>
         <div class="row-actions">
           <button id="download-spec" type="button" class="btn btn-secondary" data-ps-text="downloadSpec" disabled></button>
@@ -119,7 +123,15 @@
           <input id="html-file" type="file" accept=".html,.htm" data-ps-label="htmlChoose" hidden />
         </div>
         <label class="field-label" for="html-input" data-ps-text="htmlLabel"></label>
-        <textarea id="html-input" rows="5" data-drop="html"></textarea>
+        <textarea id="html-input" rows="5" data-drop="html" data-ps-placeholder="htmlPlaceholder"></textarea>
+        <details id="previous-block">
+          <summary data-ps-text="previousLabel"></summary>
+          <div class="file-row">
+            <button type="button" class="btn btn-secondary" data-pick="previous-file" data-ps-text="previousChoose"></button>
+            <input id="previous-file" type="file" accept=".html,.htm" data-ps-label="previousChoose" hidden />
+          </div>
+          <textarea id="previous-input" rows="4" data-drop="previous" data-ps-label="previousLabel" data-ps-placeholder="previousPlaceholder"></textarea>
+        </details>
         <label class="field-label" for="selectors-input" data-ps-text="selectorsLabel"></label>
         <input id="selectors-input" type="text" data-ps-placeholder="selectorsPlaceholder" />
         <div id="heal-status" class="status" role="alert" hidden></div>
@@ -136,7 +148,6 @@
           <div class="row-actions">
             <span id="verdict-badge" class="badge" hidden></span>
             <button id="btn-proof" type="button" class="btn btn-primary" data-ps-text="proofBtn"></button>
-            <button id="copy-agent-brief" type="button" class="btn btn-secondary" data-ps-text="copyTicketBtn" disabled></button>
           </div>
         </div>
         <label class="field-label" for="pr-title-input" data-ps-text="prTitleLabel"></label>
@@ -144,19 +155,21 @@
         <div id="proof-status" class="status" role="alert" hidden></div>
         <div class="trace-grid">
           <div>
+            <label class="field-label" for="trace-input" data-ps-text="traceLabel"></label>
             <div class="file-row">
               <button type="button" class="btn btn-secondary" data-pick="trace-file" data-ps-text="traceChoose"></button>
-              <input id="trace-file" type="file" accept=".json" data-ps-label="traceChoose" hidden />
+              <input id="trace-file" type="file" accept=".zip,.har,.json" data-ps-label="traceChoose" hidden />
+              <span id="trace-name" class="hint-line"></span>
+              <button id="trace-clear" type="button" class="btn btn-secondary" data-ps-text="traceClear" hidden></button>
             </div>
-            <label class="field-label" for="trace-input" data-ps-text="traceLabel"></label>
-            <textarea id="trace-input" rows="8" data-drop="trace"></textarea>
+            <textarea id="trace-input" rows="8" data-drop="trace" data-ps-placeholder="tracePlaceholder"></textarea>
           </div>
           <div>
             <div class="field-label" data-ps-text="timelineLabel"></div>
             <ul id="trace-timeline" class="clean-list"></ul>
           </div>
         </div>
-        <div class="proof-outputs">
+        <div id="proof-results" class="proof-outputs">
           <div>
             <div id="proof-label" class="field-label" data-ps-text="proofLabel"></div>
             <textarea id="proof-output" rows="8" readonly aria-labelledby="proof-label"></textarea>
@@ -168,6 +181,7 @@
         </div>
         <div class="row-actions">
           <button id="download-proof" type="button" class="btn btn-secondary" data-ps-text="downloadProof" disabled></button>
+          <button id="copy-agent-brief" type="button" class="btn btn-secondary" data-ps-text="copyTicketBtn" disabled></button>
           <button id="copy-proof" type="button" class="btn btn-secondary" data-ps-text="copyProof" disabled></button>
           <button id="save-proof" type="button" class="btn btn-secondary" data-ps-text="saveProof" hidden disabled></button>
         </div>

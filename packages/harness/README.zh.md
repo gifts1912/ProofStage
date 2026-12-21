@@ -1,9 +1,12 @@
 # 视觉回归测试与截图对比 · ProofStage
 
-纯本机驱动的可视化验收、E2E 旅程编译与视觉回归测试工作台：基于纯 TypeScript PNG YIQ 感知差分与连通域边界框聚类、YAML/JSON 旅程编译 Playwright 测试、DOM 断链选择器自愈与控制台/5xx 轨迹根因关联，数据全程不出本机。
+在 DeepSeek Harness 里检查界面改动：对比截图、把操作步骤变成 Playwright 测试、找回失效的选择器、查清测试为什么失败。全部在本机完成。
 
-- 纯 TypeScript PNG YIQ 像素差分与回归区域热力图（零原生编译依赖）
-- 优先语义定位器的 Playwright 编译 + 新版 HTML DOM 选择器自愈
+- **截图对比**：框出改动的地方，字体平滑不算改动，时间、广告这类区域可以不比。比对方法和 Playwright 的 `toHaveScreenshot` 相同
+- **生成测试**：几行 YAML 步骤变成 Playwright 测试，按角色、标签和文字找按钮和输入框
+- **修选择器**：给出新页面（有旧页面更准），每条建议都只命中一个元素，拿不准的会标出来
+- **查失败原因**：打开 Playwright 的 `trace.zip` 或 HAR 文件，看是哪个请求或页面报错弄坏了哪一步
+- **验收报告**：一份给评审看，一份给编码智能体照着修
 - 前 5 次免费，无需登录；用完后 Pro 为国内 ¥19.9 终身买断，海外 $5 终身买断（7 天无理由全额退款）
 
 官网：https://zhiyuanv.com/proofstage.html

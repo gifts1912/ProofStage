@@ -1,7 +1,7 @@
-### Perceptual PNG YIQ Diff & Bounding Boxes
+### Compare Screenshots Before and After
 
-Compare any baseline and candidate PNG screenshot 100% locally:
+- Changed areas are boxed on the "after" screenshot, and a slider shows both versions in one place
+- Font smoothing does not count as a change; the comparison is the one Playwright's `toHaveScreenshot` uses
+- Leave out clocks, ads and avatars with "Ignore this area"
 
-- Pure-TypeScript decoder supporting all 5 PNG scanline filters (None, Sub, Up, Average, Paeth)
-- Perceptual NTSC YIQ color delta with configurable threshold and anti-aliasing tolerance
-- BFS connected-component clustering into actionable `regions[]` bounding boxes and heatmap PNGs
+Screenshots stay on your computer.

@@ -22,20 +22,26 @@ function attributedUrl(item) {
 
 // ../../packages/kit-core/dist/products.generated.js
 var GENERATED_PRODUCTS = [
+  { id: "aigccheck", name: "AigcCheck", homeDir: ".aigccheck" },
   { id: "archlens", name: "ArchLens", homeDir: ".archlens" },
   { id: "bidmatch", name: "BidMatch", homeDir: ".bidmatch" },
   { id: "citeproof", name: "CiteProof", homeDir: ".citeproof" },
   { id: "claimdiff", name: "ClaimDiff", homeDir: ".claimdiff" },
+  { id: "copyreg", name: "CopyReg", homeDir: ".copyreg" },
   { id: "cvtailor", name: "CVTailor", homeDir: ".cvtailor" },
+  { id: "defensedeck", name: "DefenseDeck", homeDir: ".defensedeck" },
   { id: "domcraft", name: "DomCraft", homeDir: ".domcraft" },
+  { id: "dubquill", name: "DubQuill", homeDir: ".dubquill" },
   { id: "exampress", name: "ExamPress", homeDir: ".exampress" },
   { id: "glotgrid", name: "GlotGrid", homeDir: ".glotgrid" },
   { id: "gradenote", name: "GradeNote", homeDir: ".gradenote" },
   { id: "inkmap", name: "Inkmap", homeDir: ".inkmap" },
   { id: "invosift", name: "InvoSift", homeDir: ".invosift" },
   { id: "keepfix", name: "KeepFix", homeDir: ".keepfix" },
+  { id: "livegloss", name: "LiveGloss", homeDir: ".livegloss" },
   { id: "noterecall", name: "NoteHandoff", homeDir: ".noterecall" },
   { id: "pactpulse", name: "PactPulse", homeDir: ".pactpulse" },
+  { id: "paperplot", name: "PaperPlot", homeDir: ".paperplot" },
   { id: "payslice", name: "PaySlice", homeDir: ".payslice" },
   { id: "plaintone", name: "PlainTone", homeDir: ".plaintone" },
   { id: "planvas", name: "Planvas", homeDir: ".planvas" },
@@ -45,6 +51,7 @@ var GENERATED_PRODUCTS = [
   { id: "scorelens", name: "ScoreLens", homeDir: ".scorelens" },
   { id: "sheetforge", name: "SheetForge", homeDir: ".sheetforge" },
   { id: "shipshield", name: "ShipShield", homeDir: ".shipshield" },
+  { id: "subquill", name: "SubQuill", homeDir: ".subquill" },
   { id: "thesisfit", name: "ThesisFit", homeDir: ".thesisfit" },
   { id: "tokenlid", name: "TokenLid", homeDir: ".tokenlid" },
   { id: "undovault", name: "UndoVault", homeDir: ".undovault" },
@@ -55,6 +62,35 @@ var GENERATED_PRODUCTS = [
 
 // ../../packages/kit-core/dist/products.js
 var YUNFAN_PRODUCTS = GENERATED_PRODUCTS;
+
+// ../../packages/kit-core/dist/pii.js
+var GAP = "\\s?(?:\u53F7\u7801|\u53F7|No\\.?|Number)?\\s*[:(\\[]?\\s*";
+var label = (words, value) => new RegExp(`(?<=(?:${words})${GAP})${value}`, "gi");
+var SEP = "[-\\s./\xB7_]{0,2}";
+var PLACE = "(?:(?!\u8D1F\u8D23|\u4F4D\u4E8E|\u53C2\u4E0E|\u7BA1\u7406|\u7B79\u5907|\u8FD0\u8425|\u5B8C\u6210)[\\u4E00-\\u9FFF]){2,20}";
+var ROOM = "(?:\\s?[\\u4E00-\\u9FFF]{2,8}(?=\\s?[\\dA-Za-z]{1,4}\\s?(?:\u5EA7|\u680B|\u5E62|\u53F7\u697C)))?(?:\\s?[\\dA-Za-z\u4E00\u4E8C\u4E09\u56DB\u4E94\u516D\u4E03\u516B\u4E5D\u5341-]{1,6}\\s?(?:\u53F7\u697C|\u697C|\u5C42|\u5355\u5143|\u5E62|\u680B|\u5EA7|\u5BA4|\u53F7)?){0,4}";
+var RULES = [
+  ["\u8EAB\u4EFD\u8BC1", /(?<![0-9A-Za-z])[1-9]\d{5}[ -]?(?:19|20)\d{2}(?:0[1-9]|1[0-2])(?:0[1-9]|[12]\d|3[01])[ -]?\d{3}[\dXx](?![0-9A-Za-z])/g],
+  ["\u8EAB\u4EFD\u8BC1", label("\u8EAB\u4EFD\u8BC1\u4EF6?|\u516C\u6C11\u8EAB\u4EFD|\u8BC1\u4EF6|ID ?Card", "[1-9]\\d{14}(?:\\d{2}[\\dXx])?(?![0-9A-Za-z])")],
+  ["\u62A4\u7167", label("\u62A4\u7167|\u901A\u884C\u8BC1|Passport", "[A-Z]{1,2}\\d{7,8}(?![0-9A-Za-z])")],
+  ["\u8EAB\u4EFD\u8BC1", label("\u519B\u5B98\u8BC1|\u58EB\u5175\u8BC1|\u8B66\u5B98\u8BC1", "[\\u4E00-\\u9FFF]{0,3}\u5B57?\u7B2C?\\d{6,10}\u53F7?(?!\\d)")],
+  ["\u8D26\u53F7", label("\u8D26\u53F7|\u5E10\u53F7|\u8D26\u6237|\u5E10\u6237|\u5361\u53F7|\u94F6\u884C\u5361|Account", "\\d(?:[ -]?\\d){9,24}(?!\\d)")],
+  ["\u8D26\u53F7", /(?<![\d.])(?:62|4\d|5[1-5])\d{2}([ -])\d{4}\1\d{4}\1\d{4}(?:\1\d{1,3})?(?!\d)/g],
+  ["\u90AE\u7BB1", /[A-Za-z0-9._%+-]+\s?(?:@|\(at\)|\[at\]) ?(?:\n ?)?[A-Za-z0-9-]+(?: ?(?:[.\u3002]|\(dot\)|\[dot\]) ?[A-Za-z0-9-]+)*(?:[.\u3002]| ?(?:\(dot\)|\[dot\]) ?)[A-Za-z]{2,}/gi],
+  ["\u90AE\u7BB1", /[A-Za-z0-9._%+-]+ at [A-Za-z0-9-]+(?: dot [A-Za-z0-9-]+)* dot (?:com|net|org|edu|gov|cn|io|me|co|info|hk|tw|uk|de|jp|sg)(?![A-Za-z])/gi],
+  ["\u90AE\u7BB1", label("\u90AE\u7BB1|\u90AE\u4EF6|E-?mail", "[A-Za-z0-9._%+-]+(?: [A-Za-z0-9._%+-]+)* ?@ ?[A-Za-z0-9-]+(?: ?\\. ?[A-Za-z0-9-]+)+")],
+  ["\u624B\u673A", new RegExp(`(?<![\\d.])(?:\\(?\\+?(?:00)?86\\)?${SEP})?1[3-9]\\d(?:${SEP}\\d{4}${SEP}\\d{4}|${SEP}\\d{3}${SEP}\\d{5}|(?:[-\\s./_]\\d{2}){4})(?!\\d|\\.\\d)`, "g")],
+  ["\u7535\u8BDD", /(?<![0-9A-Za-z]|[0-9A-Za-z][-_/]|\d,)\(?0\d{2,3}\)?[-\s]?\d{3,4}[-\s]?\d{4}(?:\s*(?:转|分机|ext\.?|-)\s*\d{1,6})?(?!\d)/gi],
+  ["\u7535\u8BDD", /(?<![0-9A-Za-z])\([2-9]\d{2}\)[ -]?\d{3}[ -.]\d{4}(?!\d)/g],
+  ["\u7535\u8BDD", /(?<![0-9A-Za-z+:.])\+\(?[1-9][\d\s().-]{6,16}\d(?!\d)/g],
+  ["\u5FAE\u4FE1", label("\u5FAE\u4FE1|WeChat|VX", "(?=[A-Za-z0-9_-]*[0-9_])[A-Za-z][A-Za-z0-9_-]{5,19}(?![A-Za-z0-9_-])")],
+  ["\u5FAE\u4FE1", /(?<=(?:微\s?信\s?号?|WeChat|VX|(?<![A-Za-z])wx)\s*[:(]\s*)[A-Za-z0-9_-]{5,20}(?![A-Za-z0-9_-])/gi],
+  ["QQ", label("(?<![A-Za-z])QQ", "[1-9]\\d{4,11}(?!\\d)")],
+  ["\u4F4F\u5740", /(?<=(?:家庭住址|现住址|现居住地|居住地址|通讯地址|联系地址|收件地址|住址|(?<![\u4E00-\u9FFF])地址|(?<![A-Za-z] ?)Address)\s*:\s*)(?!https?:|www\.|[^|;\n]*@)[^|;\n]{4,60}?(?=\s*(?:[|;\n]|\s{2,}|$|(?:电话|手机|邮箱|邮编|E-?mail|Phone|Tel)))/gi],
+  ["\u4F4F\u5740", new RegExp(`${PLACE}(?:\u8DEF|\u8857|\u9053|\u5DF7|\u5F04|\u80E1\u540C|\u5C0F\u533A|\u82D1|\u82B1\u56ED|\u6751|\u5BB6\u56ED|\u516C\u5BD3|\u65B0\u6751)\\s?\\d{1,5}\\s?(?:\u53F7\u697C|\u53F7|\u5F04|\u5E62|\u680B)(?!\u95E8?\u5E97|\u4ED3|\u7EBF|\u673A|\u697C\u5C42|\u9879\u76EE)${ROOM}`, "g")],
+  ["\u4F4F\u5740", /(?<![0-9A-Za-z])\d{1,5} (?:[NSEW]\.? )?[A-Z][A-Za-z]+(?: [A-Z][A-Za-z]+){0,2} (?:Street|St|Avenue|Ave|Road|Rd|Boulevard|Blvd|Lane|Ln|Drive|Dr|Court|Ct)\b\.?(?:,? (?:Apt|Suite|Unit|#)\.? ?\w{1,6})?(?:, [A-Z][A-Za-z ]{1,25}, [A-Z]{2} \d{5})?/g],
+  ["\u4F4F\u5740", /(?<![A-Za-z])P\.? ?O\.? Box \d{1,6}/gi]
+];
 
 // ../../packages/kit-core/dist/index.js
 var DAY_MS = 24 * 60 * 60 * 1e3;
@@ -964,11 +1000,28 @@ function createPhoneSignIn({ t, applyI18n, locale }, api, onSignedIn, magicLinkM
       state: reason === "notPro" ? "info" : "error"
     };
   }
+  function isValidEmailAddress(email) {
+    const at = email.indexOf("@");
+    if (email.length > 254 || at < 1 || at > 64 || email.indexOf("@", at + 1) !== -1 || /[\s"]/.test(email)) {
+      return false;
+    }
+    const local = email.slice(0, at);
+    if (local.startsWith(".") || local.endsWith(".") || local.includes(".."))
+      return false;
+    const domain = email.slice(at + 1);
+    if (domain.length < 4 || domain.length > 253)
+      return false;
+    const labels = domain.split(".");
+    if (labels.length < 2 || !labels.every((l) => /^[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?$/.test(l)))
+      return false;
+    const tld = labels[labels.length - 1];
+    return /^(?:[a-z]{2,63}|xn--[a-z0-9-]{1,58}[a-z0-9])$/.test(tld);
+  }
   function normalizedPhone(silent = false) {
     const raw = phone.value.normalize("NFKC").trim();
     if (raw.includes("@")) {
       const email = raw.toLowerCase();
-      if (email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))
+      if (isValidEmailAddress(email))
         return email;
       if (!silent) {
         failure("invalid", false);
@@ -2572,6 +2625,7 @@ async function createPro(host, ui, showToast2, options = {}) {
     listeners.length = 0;
   }
   let receivedUpdate = false;
+  let late = false;
   const unsubscribe = host.onLicenseChange((next) => {
     receivedUpdate = true;
     setState(next);
@@ -2591,10 +2645,24 @@ async function createPro(host, ui, showToast2, options = {}) {
   else if (options.signal)
     listen(options.signal, "abort", dispose);
   let initialKnown = true;
-  const initial = await host.license().catch(() => {
+  const answer = host.license().catch(() => {
     initialKnown = false;
     return state;
   });
+  const patience = options.firstStateMs;
+  let timer;
+  const initial = await (patience === void 0 ? answer : Promise.race([answer, new Promise((resolve) => {
+    timer = setTimeout(() => resolve(void 0), patience);
+  })]));
+  clearTimeout(timer);
+  if (!initial) {
+    late = true;
+    void answer.then((next) => {
+      late = false;
+      if (!disposed && !receivedUpdate)
+        setState(next, initialKnown);
+    });
+  }
   if (isApple && host.appleIap) {
     const prod = await host.appleIap.getProduct().catch(() => void 0);
     if (prod?.formattedPrice)
@@ -2602,7 +2670,7 @@ async function createPro(host, ui, showToast2, options = {}) {
   }
   if (disposed) {
   } else {
-    if (!receivedUpdate)
+    if (initial && !receivedUpdate)
       setState(initial, initialKnown);
     else if (isApple)
       renderState();
@@ -2612,7 +2680,7 @@ async function createPro(host, ui, showToast2, options = {}) {
     isPro: () => hasAccess(state),
     isPaidPro: () => Boolean(state.pro),
     allow(feature) {
-      if (hasAccess(state))
+      if (hasAccess(state) || late && !receivedUpdate)
         return true;
       if (!disposed)
         openUpgrade(feature);
@@ -3410,8 +3478,8 @@ function showPromo(parent, view) {
   const menu = el("div", "yf-promo-menu");
   menu.setAttribute("role", "menu");
   menu.hidden = true;
-  const entry = (label, choose) => {
-    const button = el("button", "yf-promo-menu-item", label);
+  const entry = (label2, choose) => {
+    const button = el("button", "yf-promo-menu-item", label2);
     button.type = "button";
     button.setAttribute("role", "menuitem");
     button.addEventListener("click", () => {
@@ -3752,7 +3820,7 @@ function mountMoreTools(host, options = {}) {
   const panel = document.querySelector("#account-panel");
   if (!panel)
     return;
-  const label = options.label ?? HEADING[options.locale ?? (/^zh/i.test(document.documentElement.lang || navigator.language || "") ? "zh" : "en")];
+  const label2 = options.label ?? HEADING[options.locale ?? (/^zh/i.test(document.documentElement.lang || navigator.language || "") ? "zh" : "en")];
   const fixed = panel.querySelector("#account-buy-bundle");
   if (fixed)
     fixed.style.display = "none";
@@ -3773,7 +3841,7 @@ function mountMoreTools(host, options = {}) {
     const section = document.createElement("div");
     section.className = "account-tools";
     const heading = document.createElement("p");
-    heading.textContent = label;
+    heading.textContent = label2;
     section.append(heading);
     for (const tool of tools) {
       const button = document.createElement("button");
@@ -3986,151 +4054,271 @@ function clearDemoNote(slot) {
     old.remove();
 }
 
+// src/core/zh.ts
+var SEVERITY_ZH = {
+  critical: "\u4E25\u91CD",
+  moderate: "\u4E2D\u7B49",
+  minor: "\u8F7B\u5FAE",
+  warning: "\u6709\u8B66\u544A",
+  clean: "\u6B63\u5E38"
+};
+var FIELD = { "accessible name": "\u540D\u79F0", name: "\u540D\u79F0", text: "\u6587\u5B57", "name attribute": "name \u5C5E\u6027", placeholder: "\u5360\u4F4D\u6587\u5B57", "link target": "\u94FE\u63A5\u5730\u5740", class: "\u7C7B\u540D", "surrounding text": "\u65C1\u8FB9\u7684\u6587\u5B57", role: "\u89D2\u8272" };
+var INTENT = { proceed: "\u63D0\u4EA4\u7C7B", retreat: "\u8FD4\u56DE\u7C7B", signIn: "\u767B\u5F55", signUp: "\u6CE8\u518C", search: "\u641C\u7D22", remove: "\u5220\u9664", create: "\u65B0\u589E", edit: "\u7F16\u8F91" };
+var ACTION = { fill: "\u586B\u5199", select: "\u9009\u62E9" };
+var field = (name) => FIELD[name] ?? name;
+var intents = (list) => list.split(", ").map((i) => INTENT[i] ?? i).join("\u3001");
+var RULES2 = [
+  [/^data-testid similarity \((\d+%)\)$/, (p) => `data-testid \u76F8\u4F3C\uFF08${p}\uFF09`],
+  [/^id match "(.*)" \((\d+%)\)$/s, (id, p) => `id \u201C${id}\u201D\u76F8\u4F3C\uFF08${p}\uFF09`],
+  [/^placeholder match \((\d+%)\)$/, (p) => `\u5360\u4F4D\u6587\u5B57\u76F8\u4F3C\uFF08${p}\uFF09`],
+  [/^name="(.*)" match$/s, (n) => `name \u5C5E\u6027\u662F\u201C${n}\u201D`],
+  [/^words in common: (.*)$/s, (t) => `\u6709\u76F8\u540C\u7684\u8BCD\uFF1A${t.replaceAll(", ", "\u3001")}`],
+  [/^same role \((.*)\)$/, (r) => `\u89D2\u8272\u76F8\u540C\uFF08${r}\uFF09`],
+  [/^same <(.*)> tag$/, (t) => `\u90FD\u662F <${t}>`],
+  [/^both are buttons$/, () => "\u90FD\u662F\u6309\u94AE"],
+  [/^same type=(.*)$/, (t) => `type \u90FD\u662F ${t}`],
+  [/^same purpose \((.*)\)$/, (i) => `\u7528\u9014\u76F8\u540C\uFF08${intents(i)}\uFF09`],
+  [/^opposite purpose \((.*)\)$/, (i) => `\u7528\u9014\u76F8\u53CD\uFF08${intents(i)}\uFF09`],
+  [/^inside (.*)$/s, (i) => `\u4F4D\u4E8E ${i} \u91CC\u9762`],
+  [/^accepts (fill|select)$/, (a) => `\u53EF\u4EE5${ACTION[a]}`],
+  [/^one of the (\d+) elements it matches now$/, (n) => `\u65E7\u9009\u62E9\u5668\u73B0\u5728\u547D\u4E2D\u7684 ${n} \u4E2A\u5143\u7D20\u4E4B\u4E00`],
+  [/^the selector still matches exactly one element$/, () => "\u65E7\u9009\u62E9\u5668\u4ECD\u7136\u53EA\u547D\u4E2D\u8FD9\u4E00\u4E2A\u5143\u7D20"],
+  [/^same (.*)$/, (f) => `${field(f)}\u76F8\u540C`],
+  [/^(.*) (\d+%) alike$/, (f, p) => `${field(f)}\u76F8\u4F3C\uFF08${p}\uFF09`]
+];
+function reasonZh(text) {
+  for (const [pattern, say] of RULES2) {
+    const found = pattern.exec(text);
+    if (found) return say(...found.slice(1));
+  }
+  return text;
+}
+function causeZh(text) {
+  return text.split(" | ").map(
+    (part) => part.replace(/ \(during step (\d+): (.*)\)$/s, "\uFF08\u53D1\u751F\u5728\u7B2C $1 \u6B65\u201C$2\u201D\uFF09").replace(/ returned HTTP (\d+)/, " \u8FD4\u56DE HTTP $1").replace(/^(\w+ \S+) failed: /, "$1 \u8BF7\u6C42\u5931\u8D25\uFF1A").replace(/^page error: /, "\u9875\u9762\u62A5\u9519\uFF1A").replace(/^console error: /, "\u63A7\u5236\u53F0\u62A5\u9519\uFF1A").replace(/^the step's own error: /, "\u8FD9\u4E00\u6B65\u7684\u62A5\u9519\uFF1A").replace(/^Step failed without captured runtime error$/, "\u8FD9\u4E00\u6B65\u5931\u8D25\u4E86\uFF0C\u4F46\u6CA1\u6709\u8BB0\u5230\u8BF7\u6C42\u5931\u8D25\u6216\u9875\u9762\u62A5\u9519")
+  ).join("\uFF1B");
+}
+
+// src/core/split-selectors.ts
+function splitSelectors(text) {
+  const out = [];
+  let depth = 0;
+  let quote = "";
+  let from = 0;
+  for (let i = 0; i <= text.length; i++) {
+    const c = text[i];
+    if (c === void 0 || c === "\n" && !quote || !quote && depth === 0 && (c === "," || c === "\uFF0C")) {
+      out.push(text.slice(from, i).trim());
+      from = i + 1;
+      if (c === "\n") depth = 0;
+    } else if (quote) {
+      if (c === "\\") i++;
+      else if (c === quote) quote = "";
+    } else if (c === '"' || c === "'" || c === "`") quote = c;
+    else if ("([{".includes(c)) depth++;
+    else if (")]}".includes(c)) depth = Math.max(0, depth - 1);
+  }
+  return out.filter(Boolean);
+}
+
 // web/page.ts
 var TEXT2 = {
   zh: {
     needPro: "\u514D\u8D39\u6B21\u6570\u5DF2\u7528\u5B8C\uFF0C\u5904\u7406\u65B0\u7684\u5185\u5BB9\u9700\u8981\u5F00\u901A Pro\u3002",
     tryExample: "\u4E00\u952E\u8BD5\u73A9\u793A\u4F8B",
-    visualHeading: "1. \u89C6\u89C9\u56DE\u5F52\u6BD4\u5BF9\uFF08PNG YIQ \u611F\u77E5\u5DEE\u5F02 + \u8FDE\u901A\u8FB9\u754C\u6846\uFF09",
-    compareBtn: "\u6267\u884C\u89C6\u89C9\u6BD4\u5BF9",
-    baselineLabel: "\u57FA\u7EBF PNG\uFF08Base64 / \u8DEF\u5F84\uFF09",
-    candidateLabel: "\u5019\u9009 PNG\uFF08Base64 / \u8DEF\u5F84\uFF09",
-    base64Placeholder: "\u7C98\u8D34 PNG Base64 \u6216\u70B9\u51FB\u4E00\u952E\u8BD5\u73A9\u793A\u4F8B",
-    baselineCaption: "Baseline\uFF08\u57FA\u7EBF\uFF09",
-    candidateCaption: "Candidate\uFF08\u5019\u9009 \xB7 \u542B\u8FB9\u754C\u6846\u53E0\u52A0\uFF09",
-    heatmapCaption: "YIQ \u56DE\u5F52\u70ED\u529B\u56FE",
-    journeyHeading: "2. \u7528\u6237\u65C5\u7A0B\u7F16\u8BD1\u5668\uFF08YAML/JSON \u2192 Playwright\uFF09",
-    compileBtn: "\u7F16\u8BD1 Playwright",
-    journeyPlaceholder: "\u8F93\u5165 YAML \u6216 JSON \u7528\u6237\u65C5\u7A0B...",
-    healHeading: "3. DOM \u9009\u62E9\u5668\u81EA\u6108\u5F15\u64CE",
-    healBtn: "\u5339\u914D\u4FEE\u590D\u9009\u62E9\u5668",
-    htmlLabel: "\u65B0\u7248 HTML \u7247\u6BB5",
-    selectorsLabel: "\u5931\u6548\u9009\u62E9\u5668\uFF08\u9017\u53F7\u5206\u9694\uFF09",
+    visualHeading: "1. \u5BF9\u6BD4\u6539\u524D\u548C\u6539\u540E\u7684\u622A\u56FE",
+    compareBtn: "\u5F00\u59CB\u5BF9\u6BD4",
+    baselineLabel: "\u6539\u524D\u622A\u56FE\uFF08PNG \u8DEF\u5F84\uFF0C\u6216\u7C98\u8D34 Base64\uFF09",
+    candidateLabel: "\u6539\u540E\u622A\u56FE\uFF08PNG \u8DEF\u5F84\uFF0C\u6216\u7C98\u8D34 Base64\uFF09",
+    base64Placeholder: "\u4F8B\u5982 shots/before.png",
+    candidatePlaceholder: "\u4F8B\u5982 shots/after.png",
+    baselineCaption: "\u6539\u524D",
+    candidateCaption: "\u6539\u540E\uFF08\u6846\u51FA\u6539\u52A8\uFF09",
+    heatmapCaption: "\u5DEE\u5F02\u56FE\uFF08\u7EA2\u8272\u662F\u6539\u52A8\uFF0C\u7425\u73C0\u8272\u662F\u5FFD\u7565\u7684\u5B57\u4F53\u5E73\u6ED1\uFF09",
+    journeyHeading: "2. \u628A\u7528\u6237\u64CD\u4F5C\u5199\u6210 Playwright \u6D4B\u8BD5",
+    compileBtn: "\u751F\u6210\u6D4B\u8BD5",
+    journeyPlaceholder: "steps:\n  - goto: /login\n  - fill: \u90AE\u7BB1\n    label: \u90AE\u7BB1\n    value: a@b.com\n  - click: \u767B\u5F55\n    role: button\n  - expectText: \u6B22\u8FCE\u56DE\u6765",
+    healHeading: "3. \u627E\u56DE\u5931\u6548\u7684\u9009\u62E9\u5668",
+    healBtn: "\u67E5\u627E",
+    htmlLabel: "\u73B0\u5728\u7684\u9875\u9762 HTML",
+    selectorsLabel: "\u5931\u6548\u7684\u9009\u62E9\u5668\uFF08\u591A\u4E2A\u7528\u9017\u53F7\u9694\u5F00\uFF09",
     selectorsPlaceholder: "#coupon-input, .btn-pay-old",
-    traceHeading: "4. \u5931\u8D25\u8F68\u8FF9\u6839\u56E0\u5173\u8054\u4E0E PR \u9A8C\u6536\u62A5\u544A",
-    proofBtn: "\u751F\u6210\u9A8C\u6536\u8BC1\u660E",
-    copyTicketBtn: "\u590D\u5236 <proofstage_ticket>",
-    traceLabel: "\u6B65\u9AA4\u4E0E\u9519\u8BEF\u8F68\u8FF9\uFF08JSON\uFF09",
-    timelineLabel: "\u6839\u56E0\u65F6\u95F4\u7EBF",
-    proofLabel: "PR \u9A8C\u6536\u62A5\u544A\uFF08.proofstage/proof.md\uFF09",
-    ticketLabel: "\u667A\u80FD\u4F53\u4FEE\u590D\u5DE5\u5355\uFF08<proofstage_ticket>\uFF09",
-    diffSummary: "\u5DEE\u5F02 {pct}%\uFF08{pixels} px \xB7 {regions} \u4E2A\u533A\u57DF\uFF09",
-    compileStats: "\u8BED\u4E49\u5B9A\u4F4D\u5668 {semantic} \xB7 TestId {testId} \xB7 CSS \u515C\u5E95 {css}",
-    copiedTicket: "\u5DF2\u590D\u5236 <proofstage_ticket>",
+    traceHeading: "4. \u627E\u51FA\u6D4B\u8BD5\u5931\u8D25\u7684\u539F\u56E0\uFF0C\u751F\u6210\u9A8C\u6536\u62A5\u544A",
+    proofBtn: "\u5206\u6790\u5E76\u751F\u6210\u62A5\u544A",
+    copyTicketBtn: "\u590D\u5236\u7ED9\u667A\u80FD\u4F53",
+    traceLabel: "\u5931\u8D25\u8BB0\u5F55\uFF1APlaywright \u7684 trace.zip\u3001HAR\uFF0C\u6216 JSON",
+    timelineLabel: "\u5931\u8D25\u539F\u56E0",
+    proofLabel: "\u9A8C\u6536\u62A5\u544A",
+    ticketLabel: "\u7ED9\u667A\u80FD\u4F53\u7684\u4FEE\u590D\u8BF4\u660E",
+    diffSummary: "\u5DEE\u5F02 {pct}% \xB7 {pixels} \u50CF\u7D20 \xB7 {regions} \u5904",
+    compileStats: "\u6309\u89D2\u8272\u6216\u6587\u5B57\u5B9A\u4F4D {semantic} \u5904 \xB7 \u6309 data-testid {testId} \u5904 \xB7 \u6309 CSS {css} \u5904",
+    copiedTicket: "\u5DF2\u590D\u5236\uFF0C\u7C98\u8D34\u7ED9\u667A\u80FD\u4F53\u5373\u53EF",
     failed: "\u8BF7\u6C42\u5931\u8D25\uFF1A{error}",
-    needImages: "\u5148\u653E\u5165\u57FA\u7EBF\u548C\u5019\u9009\u4E24\u5F20 PNG \u622A\u56FE\uFF08\u9009\u62E9\u6587\u4EF6\u3001\u62D6\u8FDB\u6765\u3001\u7C98\u8D34 Base64 \u6216\u586B\u8DEF\u5F84\uFF09\uFF0C\u6216\u70B9\u300C\u4E00\u952E\u8BD5\u73A9\u793A\u4F8B\u300D\u3002",
-    needJourney: "\u5148\u5199\u7528\u6237\u65C5\u7A0B\uFF08YAML \u6216 JSON\uFF0C\u81F3\u5C11\u4E00\u4E2A\u6B65\u9AA4\uFF09\uFF0C\u6216\u70B9\u300C\u4E00\u952E\u8BD5\u73A9\u793A\u4F8B\u300D\u3002",
-    needHeal: "\u5148\u7C98\u8D34\u65B0\u7248\u9875\u9762\u7684 HTML\uFF0C\u5E76\u5199\u4E0B\u5931\u6548\u7684\u9009\u62E9\u5668\uFF08\u591A\u4E2A\u7528\u9017\u53F7\u9694\u5F00\uFF09\uFF0C\u6216\u70B9\u300C\u4E00\u952E\u8BD5\u73A9\u793A\u4F8B\u300D\u3002",
-    statusReady: "\u672C\u673A\u5F15\u64CE\u5C31\u7EEA",
-    baselineChoose: "\u9009\u62E9\u57FA\u7EBF PNG",
-    candidateChoose: "\u9009\u62E9\u5019\u9009 PNG",
-    journeyChoose: "\u6253\u5F00\u65C5\u7A0B\u6587\u4EF6",
+    needImages: "\u5148\u653E\u5165\u6539\u524D\u548C\u6539\u540E\u4E24\u5F20 PNG \u622A\u56FE\uFF08\u9009\u62E9\u6587\u4EF6\u3001\u62D6\u8FDB\u6765\u6216\u586B\u8DEF\u5F84\uFF09\uFF0C\u6216\u70B9\u201C\u4E00\u952E\u8BD5\u73A9\u793A\u4F8B\u201D\u3002",
+    needJourney: "\u5148\u5199\u8981\u505A\u7684\u64CD\u4F5C\uFF08YAML \u6216 JSON\uFF0C\u81F3\u5C11\u4E00\u6B65\uFF09\uFF0C\u6216\u70B9\u201C\u4E00\u952E\u8BD5\u73A9\u793A\u4F8B\u201D\u3002",
+    needHeal: "\u5148\u8D34\u4E0A\u73B0\u5728\u7684\u9875\u9762 HTML\uFF0C\u5E76\u5199\u4E0B\u5931\u6548\u7684\u9009\u62E9\u5668\uFF0C\u6216\u70B9\u201C\u4E00\u952E\u8BD5\u73A9\u793A\u4F8B\u201D\u3002",
+    statusReady: "\u5728\u672C\u673A\u8FD0\u884C",
+    baselineChoose: "\u9009\u62E9\u6539\u524D\u622A\u56FE",
+    candidateChoose: "\u9009\u62E9\u6539\u540E\u622A\u56FE",
+    journeyChoose: "\u6253\u5F00 YAML / JSON \u6587\u4EF6",
     htmlChoose: "\u6253\u5F00 HTML \u6587\u4EF6",
-    traceChoose: "\u6253\u5F00\u8F68\u8FF9\u6587\u4EF6",
+    traceChoose: "\u6253\u5F00 trace.zip / HAR / JSON",
     chosen: "\u5DF2\u9009\u62E9 {name}",
-    swipeBtn: "\u5377\u5E18\u5BF9\u7167",
-    swipeLabel: "\u5377\u5E18\u4F4D\u7F6E\uFF1A\u5DE6\u4FA7\u662F\u57FA\u7EBF\uFF0C\u53F3\u4FA7\u662F\u5019\u9009",
-    downloadHeatmap: "\u4E0B\u8F7D\u5DEE\u5206\u56FE",
+    swipeBtn: "\u6ED1\u52A8\u5BF9\u7167",
+    swipeLabel: "\u6ED1\u52A8\u5206\u754C\u7EBF\uFF1A\u5DE6\u8FB9\u662F\u6539\u524D\uFF0C\u53F3\u8FB9\u662F\u6539\u540E",
+    downloadHeatmap: "\u4E0B\u8F7D\u5DEE\u5F02\u56FE",
     downloadSpec: "\u4E0B\u8F7D .spec.ts",
     copySpec: "\u590D\u5236\u6D4B\u8BD5\u4EE3\u7801",
-    copyHeals: "\u590D\u5236\u66FF\u6362\u6E05\u5355",
+    copyHeals: "\u590D\u5236\u5168\u90E8\u7ED3\u679C",
     copyLocator: "\u590D\u5236",
     downloadProof: "\u4E0B\u8F7D\u62A5\u544A (.md)",
     copyProof: "\u590D\u5236\u62A5\u544A",
-    saveProof: "\u5B58\u5230\u5DE5\u4F5C\u533A .proofstage/",
+    saveProof: "\u5B58\u5230\u9879\u76EE\u7684 .proofstage/",
     saved: "\u5DF2\u5B58\u5230 {path}",
     prTitleLabel: "\u6539\u52A8\u6807\u9898\uFF08\u53EF\u9009\uFF0C\u5199\u8FDB\u62A5\u544A\uFF09",
     copied: "\u5DF2\u590D\u5236\u5230\u526A\u8D34\u677F",
     copyFailed: "\u6CA1\u80FD\u5199\u5165\u526A\u8D34\u677F\uFF0C\u8BF7\u624B\u52A8\u9009\u4E2D\u540E\u590D\u5236\u3002",
-    needProof: "\u5148\u7ED9\u81F3\u5C11\u4E00\u6837\u8981\u9A8C\u6536\u7684\u5185\u5BB9\uFF1A\u4E24\u5F20\u622A\u56FE\u3001\u7528\u6237\u65C5\u7A0B\u3001HTML \u52A0\u5931\u6548\u9009\u62E9\u5668\uFF0C\u6216\u8FD0\u884C\u8F68\u8FF9\u3002",
-    badTraceJson: "\u8F68\u8FF9\u4E0D\u662F\u5408\u6CD5\u7684 JSON\uFF1A{detail}",
-    healSummary: "{total} \u4E2A\u5931\u6548\u9009\u62E9\u5668\u4E2D\u627E\u5230 {healed} \u4E2A\u53EF\u9760\u7684\u66FF\u6362\u3002",
+    needProof: "\u5148\u7ED9\u81F3\u5C11\u4E00\u6837\u5185\u5BB9\uFF1A\u4E24\u5F20\u622A\u56FE\u3001\u7528\u6237\u64CD\u4F5C\u3001HTML \u52A0\u5931\u6548\u7684\u9009\u62E9\u5668\uFF0C\u6216\u5931\u8D25\u8BB0\u5F55\u3002",
+    badTraceJson: "\u8FD9\u6BB5\u5931\u8D25\u8BB0\u5F55\u4E0D\u662F\u5408\u6CD5\u7684 JSON\uFF1A{detail}",
+    healSummary: "{total} \u4E2A\u9009\u62E9\u5668\u91CC\uFF0C{healed} \u4E2A\u627E\u5230\u4E86\u53EF\u9760\u7684\u66FF\u6362\u3002",
     unresolved: "\u6CA1\u627E\u5230\u5BF9\u5E94\u5143\u7D20",
-    lowConfidence: "\u628A\u63E1\u4E0D\u5927\uFF0C\u8BF7\u4EBA\u5DE5\u6838\u5BF9",
+    lowConfidence: "\u62FF\u4E0D\u51C6\uFF0C\u8BF7\u4EBA\u5DE5\u6838\u5BF9",
     verdict: "\u9A8C\u6536\u7ED3\u8BBA\uFF1A{result}",
     "verdict.passed": "\u901A\u8FC7",
     "verdict.failed": "\u672A\u901A\u8FC7",
-    "verdict.needs_fix": "\u9700\u4FEE\u590D",
-    "verdict.not_verified": "\u672A\u9A8C\u8BC1",
-    step: "\u7B2C {step} \u6B65\uFF08{name}\uFF09[{confidence}%]\uFF1A{cause}",
+    "verdict.needs_fix": "\u9700\u8981\u5904\u7406",
+    "verdict.not_verified": "\u5C1A\u672A\u9A8C\u8BC1",
+    step: "\u7B2C {step} \u6B65\u201C{name}\u201D\uFF1A{cause}\uFF08\u628A\u63E1 {confidence}%\uFF09",
     "err.noSteps": "\u8BFB\u4E0D\u51FA\u4EFB\u4F55\u6B65\u9AA4\u3002\u65C5\u7A0B\u8981\u5728 steps: \u4E0B\u81F3\u5C11\u5199\u4E00\u6B65\uFF0C\u4F8B\u5982 - goto: /",
     "err.badJson": "\u65C5\u7A0B\u4E0D\u662F\u5408\u6CD5\u7684 JSON\uFF1A{detail}",
-    "err.badStep": "\u7B2C {step} \u6B65\uFF1A\u4E0D\u652F\u6301\u7684\u52A8\u4F5C\u300C{found}\u300D\u3002\u652F\u6301\uFF1A{supported}\u3002",
+    "err.badStep": "\u7B2C {step} \u6B65\uFF1A\u4E0D\u652F\u6301\u201C{found}\u201D\u8FD9\u4E2A\u52A8\u4F5C\u3002\u53EF\u4EE5\u7528\uFF1A{supported}\u3002",
     "err.noTarget": "\u7B2C {step} \u6B65\uFF1A{action} \u6CA1\u6709\u5199\u8981\u64CD\u4F5C\u54EA\u4E2A\u5143\u7D20\uFF08selector\u3001role\u3001label\u3001placeholder\u3001testId \u6216 text\uFF09\u3002",
     "err.noValue": "\u7B2C {step} \u6B65\uFF1A{action} \u7F3A\u5C11 {field}\u3002",
     "err.badTrace": "\u8FD9\u6BB5\u8F68\u8FF9\u91CC\u6CA1\u6709\u53EF\u68C0\u67E5\u7684\u5185\u5BB9\uFF1A\u9700\u8981\u975E\u7A7A\u7684 steps\u3001networkEvents\u3001consoleErrors \u6216 pageErrors \u6570\u7EC4\u3002",
-    "err.notPng.baseline": "\u57FA\u7EBF\u56FE\u4E0D\u662F\u80FD\u8BFB\u53D6\u7684 PNG\uFF1A{detail}",
-    "err.notPng.candidate": "\u5019\u9009\u56FE\u4E0D\u662F\u80FD\u8BFB\u53D6\u7684 PNG\uFF1A{detail}",
+    "err.notPng.baseline": "\u6539\u524D\u622A\u56FE\u8BFB\u4E0D\u51FA\u6765\uFF0C\u5B83\u4E0D\u662F\u5B8C\u597D\u7684 PNG\uFF1A{detail}",
+    "err.notPng.candidate": "\u6539\u540E\u622A\u56FE\u8BFB\u4E0D\u51FA\u6765\uFF0C\u5B83\u4E0D\u662F\u5B8C\u597D\u7684 PNG\uFF1A{detail}",
     "err.fileNotFound": "\u627E\u4E0D\u5230\u8FD9\u4E2A\u6587\u4EF6\uFF1A{path}",
-    "err.dirNotFound": "\u627E\u4E0D\u5230\u8FD9\u4E2A\u76EE\u5F55\uFF1A{path}"
+    "err.dirNotFound": "\u627E\u4E0D\u5230\u8FD9\u4E2A\u76EE\u5F55\uFF1A{path}",
+    ignoreLabel: "\u4E0D\u53C2\u4E0E\u5BF9\u6BD4\u7684\u533A\u57DF\uFF08\u53EF\u9009\uFF09",
+    ignorePlaceholder: "x,y,\u5BBD,\u9AD8\uFF0C\u4F8B\u5982 0,0,200,40\uFF1B\u591A\u4E2A\u7528\u5206\u53F7\u9694\u5F00",
+    htmlPlaceholder: "\u8D34\u6574\u9875 HTML \u6700\u51C6\uFF0C\u4E5F\u53EF\u4EE5\u53EA\u8D34\u76F8\u5173\u7684\u4E00\u6BB5",
+    previousLabel: "\u518D\u7ED9\u4E00\u4EFD\u6539\u7248\u524D\u7684 HTML\uFF0C\u7ED3\u679C\u4F1A\u51C6\u5F97\u591A\uFF08\u53EF\u9009\uFF09",
+    previousChoose: "\u6253\u5F00\u6539\u7248\u524D\u7684 HTML",
+    previousPlaceholder: "\u9009\u62E9\u5668\u8FD8\u80FD\u7528\u65F6\u7684\u9875\u9762 HTML",
+    traceClear: "\u79FB\u9664",
+    tracePlaceholder: "\u8FD0\u884C\u6D4B\u8BD5\u65F6\u52A0 --trace on\uFF0C\u628A test-results \u91CC\u7684 trace.zip \u62D6\u5230\u8FD9\u91CC",
+    working: "\u5904\u7406\u4E2D\u2026",
+    region: "\u7B2C {id} \u5904\uFF08{severity}\uFF09\uFF1A\u5DE6 {x}\uFF0C\u4E0A {y}\uFF0C{w} \xD7 {h}\uFF0C{px} \u50CF\u7D20",
+    ignoreThis: "\u5FFD\u7565\u8FD9\u5757",
+    moreRegions: "\u53E6\u6709 {n} \u5904\u8F83\u5C0F\u7684\u6539\u52A8\u6CA1\u6709\u5217\u51FA",
+    sizesDiffer: "\u4E24\u5F20\u622A\u56FE\u5C3A\u5BF8\u4E0D\u540C\uFF1A\u6539\u524D {before}\uFF0C\u6539\u540E {after}\u3002\u591A\u51FA\u6765\u7684\u90E8\u5206\u7B97\u4F5C\u6539\u52A8\u3002",
+    noDiff: "\u6CA1\u6709\u53D1\u73B0\u6539\u52A8\u3002",
+    stillWorks: "\u6CA1\u6709\u574F\uFF0C\u4ECD\u7136\u53EA\u547D\u4E2D\u8FD9\u4E00\u4E2A\u5143\u7D20\uFF0C\u4E0D\u7528\u6539",
+    noFailure: "\u6CA1\u6709\u53D1\u73B0\u5931\u8D25\u7684\u6B65\u9AA4\u3001\u8BF7\u6C42\u6216\u62A5\u9519\u3002",
+    noTrace: "\u6CA1\u6709\u7ED9\u5931\u8D25\u8BB0\u5F55\uFF0C\u6240\u4EE5\u6CA1\u6709\u5206\u6790\u539F\u56E0\u3002",
+    sampleShot: "\u793A\u4F8B\u622A\u56FE",
+    warnField: "\u7B2C {n} \u6B65\uFF1A\u4E0D\u8BA4\u8BC6\u7684\u5199\u6CD5\u201C{field}\u201D\uFF0C\u5DF2\u5FFD\u7565\u3002",
+    warnCss: "\u7B2C {n} \u6B65\u7528\u7684\u9009\u62E9\u5668\u201C{sel}\u201D\u6539\u7248\u65F6\u5BB9\u6613\u5931\u6548\uFF0C\u6700\u597D\u6539\u7528\u89D2\u8272\u52A0\u540D\u79F0\uFF0C\u6216 data-testid\u3002",
+    warnRole: "\u7B2C {n} \u6B65\u4F1A\u547D\u4E2D\u9875\u9762\u4E0A\u6240\u6709\u7684 {role}\uFF0C\u8BF7\u8865\u4E0A name\u3002",
+    "err.badYaml": "\u7B2C {line} \u884C\u7684\u5199\u6CD5\u4E0D\u5BF9\uFF1A{detail}",
+    "err.badUrl": "\u7B2C {step} \u6B65\uFF1A\u201C{url}\u201D\u4E0D\u662F\u80FD\u6253\u5F00\u7684\u5730\u5740\u3002",
+    "err.badRegion": "\u4E0D\u53C2\u4E0E\u5BF9\u6BD4\u7684\u533A\u57DF\u201C{region}\u201D\u5199\u5F97\u4E0D\u5BF9\uFF0C\u5E94\u4E3A x,y,\u5BBD,\u9AD8\uFF0C\u4F8B\u5982 0,0,200,40\u3002",
+    "err.tooLarge": "\u6587\u4EF6\u592A\u5927\uFF0C\u6CA1\u6CD5\u4ECE\u9875\u9762\u4F20\u8FC7\u53BB\uFF08\u8D85\u8FC7\u7EA6 70 MB\uFF09\u3002\u8BF7\u6539\u4E3A\u586B\u5199\u6587\u4EF6\u8DEF\u5F84\u3002",
+    "err.otherFormat.baseline": "\u6539\u524D\u622A\u56FE\u662F {format} \u683C\u5F0F\uFF0C\u8BF7\u5B58\u6210 PNG \u518D\u8BD5\u3002",
+    "err.otherFormat.candidate": "\u6539\u540E\u622A\u56FE\u662F {format} \u683C\u5F0F\uFF0C\u8BF7\u5B58\u6210 PNG \u518D\u8BD5\u3002",
+    "err.badTraceFile": "\u8BFB\u4E0D\u61C2\u8FD9\u4E2A\u6587\u4EF6\uFF1A\u9700\u8981 Playwright \u7684 trace.zip\u3001HAR \u6216 JSON\u3002\uFF08{detail}\uFF09",
+    "err.notPlaywrightZip": "\u8FD9\u4E2A\u538B\u7F29\u5305\u4E0D\u662F Playwright \u7684 trace.zip\uFF0C\u91CC\u9762\u6CA1\u6709 .trace \u6587\u4EF6\u3002",
+    "err.traceTooLarge": "\u8FD9\u4EFD\u8BB0\u5F55\u89E3\u538B\u540E\u8D85\u8FC7 400 MB\uFF0C\u8BFB\u4E0D\u4E86\u3002",
+    "err.emptyTrace": "\u8FD9\u4EFD\u8BB0\u5F55\u91CC\u6CA1\u6709\u6B65\u9AA4\uFF0C\u4E5F\u6CA1\u6709\u8BF7\u6C42\u3002"
   },
   en: {
     needPro: "Your free uses are used up. New work needs Pro.",
     tryExample: "Try example",
-    visualHeading: "1. Visual Regression Inspector (Perceptual YIQ + Bounding Boxes)",
-    compareBtn: "Compare Visual",
-    baselineLabel: "Baseline PNG (Base64 / path)",
-    candidateLabel: "Candidate PNG (Base64 / path)",
-    base64Placeholder: "Paste PNG base64 or click Try example",
-    baselineCaption: "Baseline",
-    candidateCaption: "Candidate (with bounding boxes)",
-    heatmapCaption: "YIQ Diff Heatmap",
-    journeyHeading: "2. User Journey Compiler (YAML/JSON \u2192 Playwright)",
-    compileBtn: "Compile Playwright",
-    journeyPlaceholder: "Paste YAML or JSON user journey...",
-    healHeading: "3. DOM Selector Healer",
-    healBtn: "Heal Selectors",
-    htmlLabel: "Updated HTML snippet",
+    visualHeading: "1. Compare screenshots before and after",
+    compareBtn: "Compare",
+    baselineLabel: "Before (PNG path, or paste base64)",
+    candidateLabel: "After (PNG path, or paste base64)",
+    base64Placeholder: "For example shots/before.png",
+    candidatePlaceholder: "For example shots/after.png",
+    baselineCaption: "Before",
+    candidateCaption: "After (changes boxed)",
+    heatmapCaption: "Difference (red is changed, amber is ignored font smoothing)",
+    journeyHeading: "2. Turn user steps into a Playwright test",
+    compileBtn: "Create test",
+    journeyPlaceholder: "steps:\n  - goto: /login\n  - fill: Email\n    label: Email\n    value: a@b.com\n  - click: Sign in\n    role: button\n  - expectText: Welcome back",
+    healHeading: "3. Repair broken selectors",
+    healBtn: "Find",
+    htmlLabel: "HTML of the page now",
     selectorsLabel: "Broken selectors (comma-separated)",
     selectorsPlaceholder: "#coupon-input, .btn-pay-old",
-    traceHeading: "4. Failure Trace Correlation & PR Acceptance Proof",
-    proofBtn: "Generate Proof",
-    copyTicketBtn: "Copy <proofstage_ticket>",
-    traceLabel: "Steps & runtime trace (JSON)",
-    timelineLabel: "Root-Cause Timeline",
-    proofLabel: "PR Acceptance Report (.proofstage/proof.md)",
-    ticketLabel: "Agent Remediation Brief (<proofstage_ticket>)",
-    diffSummary: "Diff {pct}% ({pixels} px \xB7 {regions} region(s))",
-    compileStats: "Semantic {semantic} \xB7 TestId {testId} \xB7 CSS fallback {css}",
-    copiedTicket: "Copied <proofstage_ticket>",
+    traceHeading: "4. Find why a test failed and write the report",
+    proofBtn: "Analyse and write report",
+    copyTicketBtn: "Copy for your agent",
+    traceLabel: "Failure record: Playwright trace.zip, HAR or JSON",
+    timelineLabel: "Why it failed",
+    proofLabel: "Acceptance report",
+    ticketLabel: "Repair notes for your agent",
+    diffSummary: "{pct}% changed \xB7 {pixels} px \xB7 {regions} area(s)",
+    compileStats: "{semantic} located by role or text \xB7 {testId} by data-testid \xB7 {css} by CSS",
+    copiedTicket: "Copied. Paste it to your agent.",
     failed: "Request failed: {error}",
-    needImages: 'Add both the baseline and the new screenshot first (choose or drop PNG files, paste base64, or enter paths), or click "Try example".',
-    needJourney: 'Write the user journey first (YAML or JSON with at least one step), or click "Try example".',
-    needHeal: 'Paste the updated page HTML and list the broken selectors (comma-separated) first, or click "Try example".',
+    needImages: 'Add both screenshots first (choose or drop PNG files, or enter paths), or click "Try example".',
+    needJourney: 'Write the steps first (YAML or JSON, at least one step), or click "Try example".',
+    needHeal: 'Paste the HTML of the page now and list the broken selectors first, or click "Try example".',
     statusReady: "Local engine ready",
-    baselineChoose: "Choose baseline PNG",
-    candidateChoose: "Choose candidate PNG",
-    journeyChoose: "Open journey file",
+    baselineChoose: "Choose before",
+    candidateChoose: "Choose after",
+    journeyChoose: "Open YAML / JSON file",
     htmlChoose: "Open HTML file",
-    traceChoose: "Open trace file",
+    traceChoose: "Open trace.zip / HAR / JSON",
     chosen: "Selected {name}",
-    swipeBtn: "Swipe compare",
-    swipeLabel: "Swipe position: baseline on the left, candidate on the right",
-    downloadHeatmap: "Download diff image",
+    swipeBtn: "Swipe view",
+    swipeLabel: "Divider: before on the left, after on the right",
+    downloadHeatmap: "Download difference",
     downloadSpec: "Download .spec.ts",
     copySpec: "Copy test code",
-    copyHeals: "Copy replacements",
+    copyHeals: "Copy all results",
     copyLocator: "Copy",
     downloadProof: "Download report (.md)",
     copyProof: "Copy report",
-    saveProof: "Save to workspace .proofstage/",
+    saveProof: "Save to .proofstage/ in the project",
     saved: "Saved to {path}",
     prTitleLabel: "Change title (optional, goes into the report)",
     copied: "Copied to clipboard",
     copyFailed: "Could not write to the clipboard. Select the text and copy it manually.",
-    needProof: "Give at least one thing to verify first: two screenshots, a user journey, HTML with broken selectors, or a runtime trace.",
-    badTraceJson: "The trace is not valid JSON: {detail}",
+    needProof: "Give at least one thing first: two screenshots, user steps, HTML with broken selectors, or a failure record.",
+    badTraceJson: "The failure record is not valid JSON: {detail}",
     healSummary: "Found a reliable replacement for {healed} of {total} broken selector(s).",
     unresolved: "no matching element",
-    lowConfidence: "low confidence, check by hand",
+    lowConfidence: "not certain, check by hand",
     verdict: "Verdict: {result}",
     "verdict.passed": "passed",
     "verdict.failed": "failed",
     "verdict.needs_fix": "needs fix",
     "verdict.not_verified": "not verified",
-    step: "Step #{step} ({name}) [{confidence}%]: {cause}",
-    "err.notPng.baseline": "Baseline is not a PNG ProofStage can read: {detail}",
-    "err.notPng.candidate": "Candidate is not a PNG ProofStage can read: {detail}"
+    step: "Step {step} \u201C{name}\u201D: {cause} ({confidence}% certain)",
+    "err.notPng.baseline": "The before screenshot is not a readable PNG: {detail}",
+    "err.notPng.candidate": "The after screenshot is not a readable PNG: {detail}",
+    ignoreLabel: "Areas to leave out (optional, separate with ;)",
+    ignorePlaceholder: "For example 0,0,200,40 (x,y,width,height)",
+    htmlPlaceholder: "The whole page works best; a fragment is fine too",
+    previousLabel: "Add the HTML from before the change for a far more reliable result (optional)",
+    previousChoose: "Open earlier HTML",
+    previousPlaceholder: "HTML of the page while the selector still worked",
+    traceClear: "Remove",
+    tracePlaceholder: "Run the test with --trace on, then drop trace.zip from test-results here",
+    working: "Working\u2026",
+    region: "Area {id} ({severity}): left {x}, top {y}, {w} \xD7 {h}, {px} px",
+    ignoreThis: "Leave out",
+    moreRegions: "{n} smaller areas are not listed",
+    sizesDiffer: "The screenshots differ in size: {before} before, {after} after. The extra part counts as changed.",
+    noDiff: "No change found.",
+    stillWorks: "not broken, it still matches only this element",
+    noFailure: "No failed step, request or error found.",
+    noTrace: "No failure record was given, so there is no cause to show.",
+    sampleShot: "Sample screenshot",
+    "err.otherFormat.baseline": "The before screenshot is a {format} file. Save it as PNG and try again.",
+    "err.otherFormat.candidate": "The after screenshot is a {format} file. Save it as PNG and try again."
   }
 };
 var OWN_ACCOUNT_TEXT = {
@@ -4166,13 +4354,15 @@ var OWN_ACCOUNT_TEXT = {
 var FEATURES = ["compare", "compile", "heal", "proof"];
 var PERKS = ["perk.compare", "perk.compile", "perk.proof", "perk.platforms"];
 var $2 = (selector) => document.querySelector(selector);
+var toastTimer;
 function showToast(text) {
   const toast = $2("#toast");
   toast.textContent = text;
   toast.hidden = false;
-  window.setTimeout(() => {
+  window.clearTimeout(toastTimer);
+  toastTimer = window.setTimeout(() => {
     toast.hidden = true;
-  }, 3e3);
+  }, Math.min(1e4, Math.max(5e3, text.length * 90)));
 }
 async function mountAccount(info, appName, signal) {
   const query = new URLSearchParams(window.location.search);
@@ -4193,7 +4383,7 @@ async function mountAccount(info, appName, signal) {
   const ui = createAccountUi({ strings, locale: info.locale, features: FEATURES, cardAmountCents: info.cardAmountCents });
   const removeMarkup = mountAccountMarkup($2("#account-slot"), PERKS);
   ui.applyI18n(document);
-  const pro = await createPro(host, ui, showToast, { signal });
+  const pro = await createPro(host, ui, showToast, { signal, firstStateMs: 150 });
   mountMoreTools(host, { locale: info.locale, signal });
   signal.addEventListener("abort", () => {
     host.close();
@@ -4221,6 +4411,9 @@ async function mountPage() {
   document.querySelectorAll("[data-ps-placeholder]").forEach((el2) => {
     el2.placeholder = t(el2.dataset.psPlaceholder);
   });
+  document.querySelectorAll("[data-ps-alt]").forEach((el2) => {
+    el2.alt = t(el2.dataset.psAlt);
+  });
   const account = info.account ? await mountAccount(info.account, info.name, stop.signal) : void 0;
   const moments = account && createPromoMoments(account.host, { slot: $2("#promo-slot"), form: account.form, labels: promoLabels(locale) });
   let promoResults = 0;
@@ -4234,6 +4427,8 @@ async function mountPage() {
   }
   const value = (selector) => $2(selector).value.trim();
   const picked = {};
+  let pickedTrace;
+  const BUTTONS = { visual: "#btn-compare", journey: "#btn-compile", heal: "#btn-heal", proof: "#btn-proof" };
   let spec = { name: "", code: "" };
   let heals = "";
   let heatmap = "";
@@ -4253,6 +4448,10 @@ async function mountPage() {
     if (demo) body = { demo: "sample" };
     else if (account && !account.pro.allow(feature)) return void 0;
     setStatus(card, "");
+    const button = $2(BUTTONS[card]);
+    const label2 = button.dataset.psText;
+    button.disabled = true;
+    button.textContent = t("working");
     try {
       const res = await fetch(url, {
         method: "POST",
@@ -4278,6 +4477,9 @@ async function mountPage() {
     } catch (error) {
       complain(card, t("failed", { error: error instanceof Error ? error.message : String(error) }));
       return void 0;
+    } finally {
+      button.disabled = false;
+      button.textContent = t(label2);
     }
   }
   const toDataUrl = (raw) => raw.startsWith("data:") ? raw : `data:image/png;base64,${raw}`;
@@ -4297,6 +4499,8 @@ async function mountPage() {
     $2("#swipe-view").hidden = true;
     $2("#btn-swipe").setAttribute("aria-pressed", "false");
     enable(["#btn-swipe", "#download-heatmap"], false);
+    $2("#visual-stage").hidden = true;
+    $2("#visual-actions").hidden = true;
   }
   function imageInput(side) {
     const typed = value(`#${side}-input`);
@@ -4310,10 +4514,13 @@ async function mountPage() {
     showImage("#heatmap-img", heatmap);
     showImage("#swipe-before", baselineB64);
     showImage("#swipe-after", candidateB64);
-    const width = Math.max(res.width, res.baselineWidth);
-    $2("#swipe-stage").style.aspectRatio = `${width} / ${Math.max(res.height, res.baselineHeight)}`;
-    $2("#swipe-before").style.width = `${res.baselineWidth / width * 100}%`;
-    $2("#swipe-after").style.width = `${res.width / width * 100}%`;
+    $2("#visual-stage").hidden = false;
+    $2("#visual-actions").hidden = false;
+    $2("#content").classList.toggle("tiny-images", res.width < 400);
+    $2("#swipe-stage").style.aspectRatio = `${res.width} / ${res.height}`;
+    $2("#swipe-stage").style.width = `min(100%, ${Math.max(720, Math.round(res.width / res.height * 640))}px)`;
+    $2("#swipe-before").style.width = `${res.baselineWidth / res.width * 100}%`;
+    $2("#swipe-after").style.width = `${res.candidateWidth / res.width * 100}%`;
     moveSwipe();
     enable(["#btn-swipe"], true);
     enable(["#download-heatmap"], Boolean(heatmap));
@@ -4321,7 +4528,8 @@ async function mountPage() {
     pill.textContent = t("diffSummary", { pct: res.diffPercent, pixels: res.diffPixels, regions: res.regions.length });
     pill.className = `metrics-pill ${res.passed ? "ok" : "fail"}`;
     const svg = document.querySelector("#diff-overlay");
-    svg.setAttribute("viewBox", `0 0 ${res.width} ${res.height}`);
+    svg.setAttribute("viewBox", `0 0 ${res.candidateWidth} ${res.candidateHeight}`);
+    svg.style.aspectRatio = `${res.candidateWidth} / ${res.candidateHeight}`;
     svg.replaceChildren();
     for (const r of res.regions) {
       const rect = document.createElementNS("http://www.w3.org/2000/svg", "rect");
@@ -4332,16 +4540,39 @@ async function mountPage() {
       rect.setAttribute("height", String(r.height));
       rect.setAttribute("fill", "rgba(239,68,68,0.14)");
       rect.setAttribute("stroke", "#ef4444");
-      rect.setAttribute("stroke-width", "1.5");
+      rect.setAttribute("stroke-width", "2");
+      rect.setAttribute("vector-effect", "non-scaling-stroke");
       svg.append(rect);
     }
     const list = $2("#regions-list");
     list.replaceChildren();
-    for (const r of res.regions) {
+    const say = (text) => {
       const li = document.createElement("li");
-      li.textContent = `#${r.id} [${r.severity}] x=${r.x}, y=${r.y}, ${r.width}x${r.height} (${r.pixelCount} px)`;
+      li.textContent = text;
       list.append(li);
+      return li;
+    };
+    const size = (w, h) => `${w} \xD7 ${h}`;
+    if (res.dimensionMismatch) say(t("sizesDiffer", { before: size(res.baselineWidth, res.baselineHeight), after: size(res.candidateWidth, res.candidateHeight) }));
+    if (!res.regions.length) say(t("noDiff"));
+    for (const r of res.regions.slice(0, 20)) {
+      const li = say("");
+      li.className = "heal-item";
+      const text = document.createElement("span");
+      text.textContent = t("region", { id: r.id, severity: locale === "zh" ? SEVERITY_ZH[r.severity] : r.severity, x: r.x, y: r.y, w: r.width, h: r.height, px: r.pixelCount });
+      const skip = document.createElement("button");
+      skip.type = "button";
+      skip.className = "btn btn-secondary btn-small";
+      skip.textContent = t("ignoreThis");
+      skip.setAttribute("aria-label", `${t("ignoreThis")} ${r.id}`);
+      skip.addEventListener("click", () => {
+        const field2 = $2("#ignore-input");
+        field2.value = [field2.value.trim(), `${r.x},${r.y},${r.width},${r.height}`].filter(Boolean).join("; ");
+        void runCompare();
+      });
+      li.append(text, skip);
     }
+    if (res.regions.length > 20) say(t("moreRegions", { n: res.regions.length - 20 }));
   }
   function moveSwipe() {
     const at = Number($2("#swipe-range").value);
@@ -4363,7 +4594,8 @@ async function mountPage() {
       baselinePath: baseline.path,
       candidateBase64: candidate.base64,
       candidatePath: candidate.path,
-      includeHeatmap: true
+      includeHeatmap: true,
+      ignoreRegions: value("#ignore-input") || void 0
     }, demo);
     if (!res) return;
     renderVisual(res, res.baselinePngBase64 ?? baseline.base64, res.candidatePngBase64 ?? candidate.base64);
@@ -4387,13 +4619,25 @@ async function mountPage() {
     $2("#playwright-output").value = res.code;
     for (const warning of res.warnings) {
       const li = document.createElement("li");
-      li.textContent = warning;
+      li.textContent = locale === "zh" ? warningZh(warning) : warning;
       $2("#compile-warnings").append(li);
     }
     enable(["#download-spec", "#copy-spec"], true);
     if (!demo) maybeOfferPromo();
   };
-  const selectorList = () => value("#selectors-input").split(",").map((s) => s.trim()).filter(Boolean);
+  function warningZh(text) {
+    const known = [
+      [/^Step (\d+): unknown field "(.*)" was ignored\.$/s, "warnField", ["n", "field"]],
+      [/^Step #(\d+) uses fragile CSS selector "(.*)"; consider/s, "warnCss", ["n", "sel"]],
+      [/^Step #(\d+) matches every "(.*)" on the page/s, "warnRole", ["n", "role"]]
+    ];
+    for (const [pattern, key, names] of known) {
+      const found = pattern.exec(text);
+      if (found) return t(key, Object.fromEntries(names.map((name, i) => [name, found[i + 1]])));
+    }
+    return text;
+  }
+  const selectorList = () => splitSelectors(value("#selectors-input"));
   const withHints = (selectors) => selectors.map((s) => info.demo.brokenSelectors.find((d) => d.selector === s) ?? s);
   const runHeal = async (demo = false) => {
     const html = $2("#html-input").value;
@@ -4407,20 +4651,27 @@ async function mountPage() {
       complain("heal", t("needHeal"));
       return;
     }
-    const res = await postApi("/api/heal-selectors", "heal", "heal", { html, brokenSelectors: withHints(brokenSelectors) }, demo);
+    const res = await postApi("/api/heal-selectors", "heal", "heal", { html, previousHtml: value("#previous-input") || void 0, brokenSelectors: withHints(brokenSelectors) }, demo);
     if (!res) return;
     $2("#heal-summary").textContent = t("healSummary", { healed: res.healedCount, total: res.total });
     const lines = [];
     for (const item of res.items) {
       const best = item.bestMatch;
-      const line = best ? `${item.broken} \u2192 ${best.locator} (${best.confidence}%)${item.status === "ambiguous" ? ` \xB7 ${t("lowConfidence")}` : ""}` : `${item.broken} \u2192 ${t("unresolved")}`;
+      const line = item.status === "still_works" ? `${item.broken} \xB7 ${t("stillWorks")}` : best ? `${item.broken} \u2192 ${best.locator} (${best.confidence}%)${item.status === "ambiguous" ? ` \xB7 ${t("lowConfidence")}` : ""}` : `${item.broken} \u2192 ${t("unresolved")}`;
       lines.push(line);
       const li = document.createElement("li");
       li.className = "heal-item";
       const text = document.createElement("span");
       text.textContent = line;
+      if (best && item.status !== "still_works") {
+        const why = document.createElement("small");
+        const reasons = best.rationale.map((r) => locale === "zh" ? reasonZh(r) : r).join(locale === "zh" ? "\uFF1B" : "; ");
+        const others = item.status === "ambiguous" ? item.candidates.slice(1).map((c) => `${c.locator} (${c.confidence}%)`) : [];
+        why.textContent = [reasons, ...others].join("\n");
+        text.append(why);
+      }
       li.append(text);
-      if (best) {
+      if (best && item.status !== "still_works") {
         const copy = document.createElement("button");
         copy.type = "button";
         copy.className = "btn btn-secondary";
@@ -4451,6 +4702,7 @@ async function mountPage() {
     const journey = value("#journey-input");
     const html = value("#html-input");
     const brokenSelectors = selectorList();
+    const picks = pickedTrace;
     const traceRaw = value("#trace-input");
     let trace;
     if (traceRaw) {
@@ -4471,7 +4723,7 @@ async function mountPage() {
       complain("proof", t("needHeal"));
       return void 0;
     }
-    if (!hasBaseline && !journey && !html && !trace) {
+    if (!hasBaseline && !journey && !html && !trace && !picks) {
       complain("proof", t("needProof"));
       return void 0;
     }
@@ -4482,11 +4734,12 @@ async function mountPage() {
         baselineBase64: baseline.base64,
         baselinePath: baseline.path,
         candidateBase64: candidate.base64,
-        candidatePath: candidate.path
+        candidatePath: candidate.path,
+        ignoreRegions: value("#ignore-input") || void 0
       },
       ...journey ? { journey } : {},
-      ...html ? { html, brokenSelectors: withHints(brokenSelectors) } : {},
-      ...trace ? { trace } : {}
+      ...html ? { html, previousHtml: value("#previous-input") || void 0, brokenSelectors: withHints(brokenSelectors) } : {},
+      ...picks?.path ? { tracePath: picks.path } : picks?.base64 ? { traceBase64: picks.base64 } : trace ? { trace } : {}
     };
   }
   const runProof = async (demo = false) => {
@@ -4504,8 +4757,9 @@ async function mountPage() {
     badge.className = `badge ${res.status === "passed" ? "ok" : res.status === "not_verified" ? "" : "fail"}`;
     badge.hidden = false;
     const timeline = $2("#trace-timeline");
-    const failures = res.traceCorrelation?.failures ?? [];
-    const lines = failures.length ? failures.map((f) => t("step", { step: f.stepIndex, name: f.stepName, confidence: f.confidence, cause: f.rootCause })) : [res.traceCorrelation?.summary ?? res.summary];
+    const all = res.traceCorrelation?.failures ?? [];
+    const failures = all.filter((f) => !all.some((other) => other.causedBy?.stepIndex === f.stepIndex));
+    const lines = failures.length ? failures.slice(0, 10).map((f) => t("step", { step: f.stepIndex, name: f.stepName, confidence: f.confidence, cause: locale === "zh" ? causeZh(f.rootCause) : f.rootCause.replaceAll(" | ", "; ") })) : [t(res.traceCorrelation ? "noFailure" : "noTrace")];
     for (const line of lines) {
       const li = document.createElement("li");
       li.textContent = line;
@@ -4520,12 +4774,13 @@ async function mountPage() {
     if (res?.writtenPath) setStatus("proof", t("saved", { path: res.writtenPath }));
   };
   const runDemo = async () => {
-    for (const side of ["baseline", "candidate"]) {
-      delete picked[side];
-      $2(`#${side}-name`).textContent = "";
+    for (const [side, base64] of [["baseline", info.demo.baselinePngBase64], ["candidate", info.demo.candidatePngBase64]]) {
+      picked[side] = base64;
+      $2(`#${side}-input`).value = "";
+      $2(`#${side}-name`).textContent = t("sampleShot");
     }
-    $2("#baseline-input").value = info.demo.baselinePngBase64;
-    $2("#candidate-input").value = info.demo.candidatePngBase64;
+    for (const field2 of ["#ignore-input", "#previous-input"]) $2(field2).value = "";
+    pickTrace(void 0);
     $2("#journey-input").value = info.demo.journeyYaml;
     $2("#html-input").value = info.demo.updatedHtml;
     $2("#selectors-input").value = info.demo.brokenSelectors.map((s) => s.selector).join(", ");
@@ -4577,28 +4832,43 @@ async function mountPage() {
       showToast(t("copyFailed"));
     }
   };
+  async function base64Of(file) {
+    const bytes = new Uint8Array(await file.arrayBuffer());
+    let binary = "";
+    for (let i = 0; i < bytes.length; i += 32768) binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
+    return btoa(binary);
+  }
+  function pickTrace(next) {
+    pickedTrace = next;
+    if (next) $2("#trace-input").value = "";
+    $2("#trace-name").textContent = next ? t("chosen", { name: next.name }) : "";
+    $2("#trace-clear").hidden = !next;
+  }
   async function takeFile(target, file) {
+    if (target === "trace" && (!/\.json$/i.test(file.name) || file.size > 5e5)) {
+      pickTrace({ name: file.name, base64: await base64Of(file) });
+      forgetSampleTitle();
+      return;
+    }
     if (target === "baseline" || target === "candidate") {
-      const bytes = new Uint8Array(await file.arrayBuffer());
-      let binary = "";
-      for (let i = 0; i < bytes.length; i += 32768) binary += String.fromCharCode(...bytes.subarray(i, i + 32768));
-      picked[target] = btoa(binary);
+      picked[target] = await base64Of(file);
+      forgetSampleTitle();
       $2(`#${target}-input`).value = "";
       $2(`#${target}-name`).textContent = t("chosen", { name: file.name });
       clearVisual();
       setStatus("visual", "");
       return;
     }
-    const field = $2(`#${target}-input`);
-    field.value = await file.text();
-    field.dispatchEvent(new window.Event("input", { bubbles: true }));
+    const field2 = $2(`#${target}-input`);
+    field2.value = await file.text();
+    field2.dispatchEvent(new window.Event("input", { bubbles: true }));
   }
   const signal = stop.signal;
   const listen = (selector, type, handler) => $2(selector).addEventListener(type, handler, { signal });
   document.querySelectorAll("[data-pick]").forEach((button) => {
     button.addEventListener("click", () => $2(`#${button.dataset.pick}`).click(), { signal });
   });
-  for (const target of ["baseline", "candidate", "journey", "html", "trace"]) {
+  for (const target of ["baseline", "candidate", "journey", "html", "previous", "trace"]) {
     listen(`#${target}-file`, "change", (event) => {
       const input = event.target;
       const file = input.files?.[0];
@@ -4629,12 +4899,17 @@ async function mountPage() {
       $2(`#${side}-name`).textContent = "";
     });
   }
-  for (const selector of ["#journey-input", "#html-input", "#trace-input", "#baseline-input", "#candidate-input"]) {
-    listen(selector, "input", () => {
-      const title = $2("#pr-title-input");
-      if (title.value === info.demo.prTitle) title.value = "";
-    });
+  function forgetSampleTitle() {
+    const title = $2("#pr-title-input");
+    if (title.value === info.demo.prTitle) title.value = "";
   }
+  for (const selector of ["#journey-input", "#html-input", "#trace-input", "#baseline-input", "#candidate-input"]) listen(selector, "input", forgetSampleTitle);
+  listen("#trace-input", "input", () => {
+    pickedTrace = void 0;
+    $2("#trace-name").textContent = "";
+    $2("#trace-clear").hidden = true;
+  });
+  listen("#trace-clear", "click", () => pickTrace(void 0));
   listen("#btn-swipe", "click", () => {
     const view = $2("#swipe-view");
     view.hidden = !view.hidden;
@@ -4675,8 +4950,21 @@ async function mountPage() {
   $2("#btn-proof").addEventListener("click", onProof);
   $2("#try-example").addEventListener("click", onTryExample);
   $2("#copy-agent-brief").addEventListener("click", onCopyTicket);
-  if (new URLSearchParams(window.location.search).get("demo") === "1") {
-    void runDemo();
+  const query = new URLSearchParams(window.location.search);
+  if (query.get("demo") === "1") void runDemo();
+  else if (info.repoPath) void prefill(query.get("file")).catch(() => void 0);
+  async function prefill(file) {
+    const opened = await (await fetch(`/api/opened${file ? `?file=${encodeURIComponent(file)}` : ""}`)).json();
+    const put = (selector, text) => {
+      const field2 = $2(selector);
+      if (text && !field2.value) field2.value = text;
+    };
+    if (opened.target === "images") {
+      put("#baseline-input", picked.baseline ? void 0 : opened.baselinePath);
+      put("#candidate-input", picked.candidate ? void 0 : opened.candidatePath);
+    } else if (opened.tracePath) pickTrace({ name: opened.tracePath.split(/[\\/]/).at(-1), path: opened.tracePath });
+    else if (opened.target) put(`#${opened.target}-input`, opened.text);
+    if (file && opened.target) $2(BUTTONS[{ images: "visual", journey: "journey", html: "heal", trace: "proof" }[opened.target]]).closest(".card")?.scrollIntoView?.({ block: "start" });
   }
   return {
     ...account && { account: { host: account.host, pro: account.pro } },
