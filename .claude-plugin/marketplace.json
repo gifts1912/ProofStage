@@ -9,7 +9,7 @@
       "name": "proofstage",
       "source": "./packages/claude-plugin",
       "description": "Visual regression & E2E testing: screenshot diff two PNGs with changed regions boxed, compile user journeys into Playwright test code, run selector healing on broken locators, and tie 4xx/5xx errors to steps in a PR report. 100% local.",
-      "version": "0.1.12",
+      "version": "0.1.13",
       "author": {
         "name": "Zhiyuan Vision",
         "email": "contact@zhiyuanv.com",
@@ -60,7 +60,7 @@
     }
   ],
   "metadata": {
-    "version": "0.1.12",
+    "version": "0.1.13",
     "description": "Visual regression & E2E testing: screenshot diff two PNGs with changed regions boxed, compile user journeys into Playwright test code, run selector healing on broken locators, and tie 4xx/5xx errors to steps in a PR report. 100% local."
   }
 }

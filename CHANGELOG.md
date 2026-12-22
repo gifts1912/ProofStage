@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+## 0.1.13 (2026-12-22)
+
+- Fixed: the link that switches the payment window between WeChat Pay and a bank card did nothing.
+- Easier to read: stronger contrast for the example strip and the payment status, and the price note always matches the amount charged.
+
 ## 0.1.12 (2026-12-22)
 
 - What is free changed: comparing screenshots and finding why a test failed are free without a limit, and so are 1 user journey and selector repair on 1 page, however often you edit them. More journeys and pages, and exporting the acceptance report, need Pro.
