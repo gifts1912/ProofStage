@@ -3,7 +3,7 @@
   "name": "com.zhiyuanv/proofstage",
   "title": "Visual Regression & E2E Testing · ProofStage",
   "description": "Visual regression testing: screenshot diff, Playwright E2E test generation and selector healing.",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "websiteUrl": "https://zhiyuanv.com/proofstage.html",
   "icons": [
     {
@@ -22,7 +22,7 @@
     {
       "registryType": "npm",
       "identifier": "proofstage-mcp",
-      "version": "0.1.11",
+      "version": "0.1.12",
       "transport": {
         "type": "stdio"
       },

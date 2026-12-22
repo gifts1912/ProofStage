@@ -20,5 +20,5 @@ ProofStage does its work on your computer with Node.js >= 24. Screenshots are ne
 ## Privacy & Pricing
 
 - 100% local PNG diffing, journey compilation, and trace analysis; screenshots and HTML never leave your computer.
-- Free for your first 5 projects, without sign-in. After that Pro is a one-time purchase: ¥19.9 lifetime in mainland China (WeChat Pay) or $5 lifetime elsewhere (card), both with a 7-day full refund.
+- Free without sign-in: unlimited screenshot comparison and failure analysis, 1 user journey, and selector repair on 1 page. More journeys and pages, and exporting the acceptance report, need Pro, a one-time purchase: ¥19.9 lifetime in mainland China (WeChat Pay) or $5 lifetime elsewhere (card), both with a 7-day full refund.
 - Documentation: https://zhiyuanv.com/proofstage.html · Privacy Policy: https://zhiyuanv.com/software.html#proofstage-privacy

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 0.1.12 (2026-12-22)
+
+- What is free changed: comparing screenshots and finding why a test failed are free without a limit, and so are 1 user journey and selector repair on 1 page, however often you edit them. More journeys and pages, and exporting the acceptance report, need Pro.
+- When a step needs Pro, the results already on the page stay.
+- The upgrade window says what is free and what the step needs.
+- The payment window can switch between WeChat Pay and a bank card.
+
 ## 0.1.11 (2026-12-21)
 
 - On a slow or dead network the page no longer waits for the account answer: its buttons work at once, instead of after up to 8 seconds.

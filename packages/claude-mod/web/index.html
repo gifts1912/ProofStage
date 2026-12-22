@@ -103,6 +103,7 @@
           <input id="journey-file" type="file" accept=".yaml,.yml,.json" data-ps-label="journeyChoose" hidden />
         </div>
         <textarea id="journey-input" rows="8" data-drop="journey" data-ps-placeholder="journeyPlaceholder" data-ps-label="journeyPlaceholder"></textarea>
+        <p class="hint-line free-hint" data-ps-text="freeJourney" hidden></p>
         <div id="journey-status" class="status" role="alert" hidden></div>
         <div id="compile-stats" class="hint-line"></div>
         <textarea id="playwright-output" rows="9" readonly wrap="off" aria-labelledby="journey-heading btn-compile"></textarea>
@@ -134,6 +135,7 @@
         </details>
         <label class="field-label" for="selectors-input" data-ps-text="selectorsLabel"></label>
         <input id="selectors-input" type="text" data-ps-placeholder="selectorsPlaceholder" />
+        <p class="hint-line free-hint" data-ps-text="freeHeal" hidden></p>
         <div id="heal-status" class="status" role="alert" hidden></div>
         <div id="heal-summary" class="hint-line"></div>
         <ul id="healed-list" class="clean-list"></ul>
@@ -152,6 +154,7 @@
         </div>
         <label class="field-label" for="pr-title-input" data-ps-text="prTitleLabel"></label>
         <input id="pr-title-input" type="text" />
+        <p class="hint-line free-hint" data-ps-text="freeProof" hidden></p>
         <div id="proof-status" class="status" role="alert" hidden></div>
         <div class="trace-grid">
           <div>
