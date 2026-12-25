@@ -10,3 +10,5 @@ Check UI changes inside DeepSeek Harness: compare screenshots, get Playwright te
 - Free without sign-in: unlimited screenshot comparison and failure analysis, 1 user journey, and selector repair on 1 page. More journeys and pages, and exporting the acceptance report, need Pro: ¥19.9 lifetime (7-day full refund) in mainland China or $5 lifetime (7-day full refund) elsewhere
 
 Homepage: https://zhiyuanv.com/proofstage.html
+
+To open it without a file, click “+” in the right sidebar and pick the **ProofStage** card.
