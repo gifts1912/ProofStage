@@ -16681,7 +16681,7 @@ __export(cli_exports, {
   runCli: () => runCli
 });
 module.exports = __toCommonJS(cli_exports);
-var import_node_child_process3 = require("node:child_process");
+var import_node_child_process4 = require("node:child_process");
 var import_node_fs21 = require("node:fs");
 var import_node_path24 = require("node:path");
 var import_node_util2 = require("node:util");
@@ -22110,6 +22110,9 @@ var import_node_net = require("node:net");
 var import_node_path17 = require("node:path");
 var STOP_FRESH_MS = 3 * 6e4;
 
+// ../../packages/kit-node/dist/open-url.js
+var import_node_child_process3 = require("node:child_process");
+
 // src/account.ts
 var PROMO_PLACEMENTS = ["qa_verified", "view_opened"];
 function createAccount(product) {
@@ -22185,7 +22188,7 @@ var import_node_path18 = require("node:path");
 // package.json
 var package_default = {
   name: "proofstage",
-  version: "0.1.18",
+  version: "0.1.20",
   private: true,
   type: "module",
   description: "Local Visual QA, E2E Playwright Journey Compiler, DOM Selector Healer & Visual Regression Studio for Cursor, Claude Code, Codex, DeepSeek Harness, VS Code, and Antigravity.",
@@ -22254,8 +22257,7 @@ var PRODUCT_CONFIG = {
   entitlement: "proofstage.pro",
   appName: "ProofStage",
   homeDir: ".proofstage",
-  trialDays: 0,
-  refundDays: 7
+  trialDays: 0
 };
 var PRICE = { zh: "\xA519.9", en: "$5", fen: 1990, cents: 500 };
 
@@ -67011,7 +67013,7 @@ var ProRequired = class extends Error {
   }
 };
 var SOLD_PRICE = PRODUCT.sold?.price;
-var PRO_OFFER = SOLD_PRICE ? `${SOLD_PRICE.zh} lifetime (7-day full refund) in mainland China, ${SOLD_PRICE.en} lifetime (7-day full refund) elsewhere` : "";
+var PRO_OFFER = SOLD_PRICE ? `${SOLD_PRICE.zh} lifetime in mainland China, ${SOLD_PRICE.en} lifetime elsewhere` : "";
 function needsPro(reason, locale = "en") {
   if (locale === "zh") {
     const why2 = {
@@ -67019,7 +67021,7 @@ function needsPro(reason, locale = "en") {
       page: "\u514D\u8D39\u53EF\u4EE5\u5728 1 \u4E2A\u9875\u9762\u91CC\u4FEE\u590D\u9009\u62E9\u5668\uFF0C\u5DF2\u7ECF\u7528\u6389\uFF0C\u6240\u4EE5\u8FD9\u4E2A\u9875\u9762\u6CA1\u6709\u5904\u7406\uFF1B\u539F\u6765\u90A3\u4E2A\u9875\u9762\u53EF\u4EE5\u53CD\u590D\u505A\u3002",
       export: "\u5BFC\u51FA\u9A8C\u6536\u62A5\u544A\u9700\u8981 Pro\uFF0C\u6240\u4EE5\u6CA1\u6709\u5199\u6587\u4EF6\uFF1B\u9A8C\u6536\u7ED3\u8BBA\u548C\u5931\u8D25\u539F\u56E0\u662F\u514D\u8D39\u7684\uFF0C\u4E0D\u5BFC\u51FA\u5C31\u80FD\u770B\u3002"
     }[reason];
-    const offer = SOLD_PRICE ? `\uFF08${SOLD_PRICE.zh} \u7EC8\u8EAB\u4E70\u65AD\uFF087 \u5929\u65E0\u7406\u7531\u9000\u6B3E\uFF09\uFF1B\u6D77\u5916 ${SOLD_PRICE.en} \u7EC8\u8EAB\u4E70\u65AD\uFF087 \u5929\u65E0\u7406\u7531\u9000\u6B3E\uFF09\uFF09` : "";
+    const offer = SOLD_PRICE ? `\uFF08${SOLD_PRICE.zh} \u7EC8\u8EAB\u4E70\u65AD\uFF1B\u6D77\u5916 ${SOLD_PRICE.en} \u7EC8\u8EAB\u4E70\u65AD\uFF09` : "";
     return `${why2}\u622A\u56FE\u6BD4\u5BF9\u548C\u5931\u8D25\u539F\u56E0\u5206\u6790\u4E00\u76F4\u514D\u8D39\u3002\u7EE7\u7EED\u9700\u8981 ${PRODUCT.name} Pro${offer}\u3002`;
   }
   const why = {
@@ -67866,7 +67868,7 @@ function webDir() {
 function openInBrowser(url2) {
   if (process.env[`${PRODUCT.envPrefix}_NO_BROWSER`] === "1" || !/^https?:\/\//.test(url2)) return;
   const [command, args] = process.platform === "darwin" ? ["open", [url2]] : process.platform === "win32" ? ["rundll32", ["url.dll,FileProtocolHandler", url2]] : ["xdg-open", [url2]];
-  (0, import_node_child_process3.spawn)(command, args, { stdio: "ignore", detached: true }).on("error", () => void 0).unref();
+  (0, import_node_child_process4.spawn)(command, args, { stdio: "ignore", detached: true }).on("error", () => void 0).unref();
 }
 function printSteps(steps2) {
   for (const step of steps2) {

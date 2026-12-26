@@ -4,7 +4,7 @@
       "command": "npx",
       "args": [
         "-y",
-        "proofstage-mcp@0.1.18",
+        "proofstage-mcp@0.1.20",
         "mcp"
       ]
     }

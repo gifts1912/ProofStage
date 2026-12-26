@@ -7,7 +7,7 @@ Check UI changes inside DeepSeek Harness: compare screenshots, get Playwright te
 - **Repair selectors**: give the new page (and the old one if you have it); each suggestion matches exactly one element, and uncertain ones are marked
 - **Find the cause**: open Playwright's `trace.zip` or a HAR file to see which request or page error broke which step
 - **Report**: an acceptance report for reviewers and a fix brief for your coding agent
-- Free without sign-in: unlimited screenshot comparison and failure analysis, 1 user journey, and selector repair on 1 page. More journeys and pages, and exporting the acceptance report, need Pro: ¥19.9 lifetime (7-day full refund) in mainland China or $5 lifetime (7-day full refund) elsewhere
+- Free without sign-in: unlimited screenshot comparison and failure analysis, 1 user journey, and selector repair on 1 page. More journeys and pages, and exporting the acceptance report, need Pro: ¥19.9 lifetime in mainland China or $5 lifetime elsewhere
 
 Homepage: https://zhiyuanv.com/proofstage.html
 

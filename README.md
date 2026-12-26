@@ -85,8 +85,8 @@ Optional environment variables:
 
 - **Your files stay on your computer**: screenshots, pages and traces are never uploaded. The network is used for signing in, buying and checking Pro.
 - **Free, no sign-in needed**: comparing screenshots and finding why a test failed, without a limit. You can also compile 1 user journey and repair selectors on 1 page; editing and running the same one again never counts twice. The built-in example in the Studio is always free.
-- **Pro**: more user journeys, selector repair on more pages, and exporting the acceptance report (copy, download, or save to `.proofstage/`; reading it in the Studio is free). ¥19.9 one-time lifetime in mainland China (WeChat Pay; the payment code is shown at once and Pro unlocks on payment) or $5 one-time lifetime elsewhere (card), both with a 7-day self-service full refund. Earlier purchases remain valid forever.
-- **Price by edition**: ¥19.9 one-time lifetime (7-day full refund) in the Chinese edition (WeChat Pay), $5 one-time lifetime (7-day full refund) in the international edition (card). The edition, and so the language and the one price the Studio shows, follows the computer's time zone and system language; set `PROOFSTAGE_LOCALE=zh` or `en` to choose.
+- **Pro**: more user journeys, selector repair on more pages, and exporting the acceptance report (copy, download, or save to `.proofstage/`; reading it in the Studio is free). ¥19.9 one-time lifetime in mainland China (WeChat Pay; the payment code is shown at once and Pro unlocks on payment) or $5 one-time lifetime elsewhere (card). Earlier purchases remain valid forever.
+- **Price by edition**: ¥19.9 one-time lifetime in the Chinese edition (WeChat Pay), $5 one-time lifetime in the international edition (card). The edition, and so the language and the one price the Studio shows, follows the computer's time zone and system language; set `PROOFSTAGE_LOCALE=zh` or `en` to choose.
 
 ## Links
 
