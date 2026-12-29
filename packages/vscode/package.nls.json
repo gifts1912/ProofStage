@@ -1,11 +1,11 @@
 {
   "displayName": "Visual Regression & E2E Testing · ProofStage",
-  "description": "Visual regression & E2E testing: screenshot diff two PNGs with changed regions boxed, compile user journeys into Playwright test code, run selector healing on broken locators, and tie 4xx/5xx errors to steps in a PR report. 100% local.",
+  "description": "Visual regression, pixel diff & E2E testing: run screenshot comparison with changed areas boxed, generate Playwright tests, run self-healing selectors on broken locators, and diagnose trace.zip/HAR locally.",
   "proofstage.openStudio.title": "ProofStage: Open Visual QA & Regression Studio",
   "proofstage.compileActiveJourney.title": "ProofStage: Compile Active Journey to Playwright",
   "proofstage.rateExtension.title": "ProofStage: Rate 5 Stars ⭐",
   "walkthrough.title": "Get Started with ProofStage Visual QA & E2E in 30s",
-  "walkthrough.description": "Compare screenshots, turn user steps into Playwright tests, repair broken selectors, and find why a test failed. All on your computer.",
+  "walkthrough.description": "Visual regression, pixel diff & E2E testing: run screenshot comparison with changed areas boxed, generate Playwright tests, run self-healing selectors on broken locators, and diagnose trace.zip/HAR locally.",
   "walkthrough.stepVisual.title": "1. Compare Screenshots Before and After",
   "walkthrough.stepVisual.description": "See which areas changed. Font smoothing is ignored, and you can leave out areas that always change.",
   "walkthrough.stepVisual.media": "walkthroughs/step-visual.en.md",
