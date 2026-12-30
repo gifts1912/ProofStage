@@ -2,7 +2,7 @@
   "$schema": "https://antigravity.google/schemas/v1/plugin.json",
   "name": "proofstage",
   "displayName": "Visual Regression & E2E Testing · ProofStage",
-  "version": "0.1.24",
+  "version": "0.1.25",
   "description": "Visual regression, pixel diff & E2E testing: run screenshot comparison with changed areas boxed, generate Playwright tests, run self-healing selectors on broken locators, and diagnose trace.zip/HAR locally.",
   "logo": "assets/logo.svg",
   "suggestedPrompts": [
